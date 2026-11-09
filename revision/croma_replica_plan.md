@@ -311,3 +311,41 @@ rank–area relation stays positive (0.41–0.59), and the hM discharge
 stays too high (79–89 against 63). Fitting w, k_P and q_0 would
 therefore tune the crowd shape but would not remove the excess
 reordering or the discharge miss.
+
+## Fifth amendment (2026-11-09, before any run): value or payoff for hM?
+
+Written before the runs below. It adds a comparison; it changes
+nothing in the fit or in the reported held-out results.
+
+**Question.** The paper models the high-motivation instruction (hM) as
+a higher value range ([4, 7] instead of [1, 3]). The instruction
+mentioned limited places at the front, which in the theory is a change
+of payoff structure, not of value. Can a payoff change alone, with the
+nM value range, account for the hM runs as well as the value change?
+
+**Design.**
+- Model PVE, low anchors at the selected point (buffer 1.0 m, desired
+  speed 1.2 m/s, strength 0.1), all other parameters as in the fit.
+- Runs 2C070 and 2C120, seeds 101–103.
+- Value range [1, 3] (nM); payoff inflection q_0 ∈ {0.1, 0.2, 0.4,
+  0.6, 0.8}; k_P = 14 fixed. q_0 = 0.4 is the nM model applied to the
+  hM entries unchanged. 5 × 2 × 3 = 30 runs.
+- Comparison: the value hypothesis is the reported PVE hM result
+  (value [4, 7], q_0 = 0.4) from `build/croma_anchor_fit/`.
+
+**Measures and rule.** The five replica measures and the fit score
+(|ln depth ratio| + |front difference| + |ln discharge ratio|) per
+level, against the experiment. All levels are reported; none is
+selected or carried into the paper's model. The payoff hypothesis is
+said to do as well as the value hypothesis if at least one level has a
+mean hM score no larger than the value hypothesis and, at that level,
+overtaking ρ and rank–area ρ are no further from the experimental range
+than under the value hypothesis. Otherwise it does not.
+
+**Expectation, stated in advance.** With values in [1, 3], V ≤ 3/α =
+0.64 and motivation m = V(SE + P) ≤ 1.29, so the high anchors (desired
+speed up to 3.6 m/s) are out of reach whatever the payoff. Lowering q_0
+can only lower motivation behind the front. We therefore expect the
+payoff hypothesis alone to fall short of the value hypothesis on hM.
+If so, this supports modelling hM as a value change, possibly with a
+payoff change on top; it does not rule out a payoff effect.
