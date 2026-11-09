@@ -279,3 +279,35 @@ Decision (2026-11-09): option 1. The fit stays as selected in the
 fourth amendment. The nM and hM discharge misses are reported as
 limitations; a response of expectancy to the door opening is named as
 the next model step, not implemented in this revision.
+
+## Sensitivity to the unfitted EVP parameters (2026-11-09, diagnostic, not a fit)
+
+`scripts/croma_evp_sensitivity.py`, `build/croma_evp_sensitivity/`.
+PVE at the selected low-anchor point; one parameter changed at a time,
+all four runs, seeds 101–103 (72 runs, none failed). ε and α are
+constants in `src/` and were not varied. Ranges over the two runs of a
+condition, run means over seeds:
+
+| hM            | depth [m] | front frac. | discharge | overtaking ρ | rank–area ρ |
+|---------------|-----------|-------------|-----------|--------------|-------------|
+| reference     | 3.0–3.1   | 0.48–0.51   | 86–88     | 0.32–0.41    | 0.54–0.59   |
+| w = 5         | 5.3–5.7   | 0.39–0.42   | 79–80     | 0.37–0.40    | 0.41–0.45   |
+| w = 15        | 2.4–2.8   | 0.54–0.58   | 86–88     | 0.36–0.40    | 0.41–0.51   |
+| k_P = 7       | 3.0       | 0.51        | 87–89     | 0.31–0.36    | 0.51–0.57   |
+| k_P = 28      | 3.1       | 0.48–0.50   | 84–86     | 0.34–0.39    | 0.56–0.59   |
+| q_0 = 0.2     | 4.0–4.2   | 0.39–0.41   | 80–81     | 0.32–0.34    | 0.44–0.48   |
+| q_0 = 0.6     | 2.3–2.6   | 0.57–0.59   | 87–89     | 0.35–0.38    | 0.57–0.58   |
+| experiment    | 3.2–3.3   | 0.44–0.49   | 63        | 0.46–0.66    | 0.42–0.51   |
+
+In nM the measures barely move (value range [1, 3] keeps motivation
+low); only q_0 = 0.6 shifts discharge (34–42) and rank–area (≈ 0).
+
+Reading: w and q_0 set the shape of the hM crowd (depth, front
+fraction); the reference values are the closest of the tested levels
+to the experiment. k_P hardly matters. Three results do not depend on
+these parameters within the tested ranges: EVP reorders the hM crowd
+more than observed (overtaking ρ ≤ 0.40 against 0.46–0.66), the
+rank–area relation stays positive (0.41–0.59), and the hM discharge
+stays too high (79–89 against 63). Fitting w, k_P and q_0 would
+therefore tune the crowd shape but would not remove the excess
+reordering or the discharge miss.

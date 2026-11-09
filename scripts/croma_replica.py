@@ -64,6 +64,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--time-gap-low", type=float, help="Override the low time-gap anchor (V, PVE).")
     parser.add_argument("--time-gap-high", type=float, help="Override the high time-gap anchor (V, PVE).")
     parser.add_argument("--a-ped", type=float, help="Override a_ped (static neighbour strength).")
+    parser.add_argument("--width", type=float, help="Override the expectancy range w [m].")
+    parser.add_argument("--payoff-k", type=float, help="Override the payoff steepness k_P.")
+    parser.add_argument("--payoff-q0", type=float, help="Override the payoff inflection q_0.")
     parser.add_argument("--static-params", type=Path,
                         help="Dakota result JSON: run the static arm on CFSM V2 with its params.")
     parser.add_argument("--seed", type=int, default=101)
@@ -108,6 +111,12 @@ def load_config(args: argparse.Namespace, n_agents: int) -> dict:
         data["motivation_parameters"]["time_gap_anchors"]["high"] = args.time_gap_high
     if args.a_ped is not None:
         data["velocity_init_parameters"]["a_ped"] = args.a_ped
+    if args.width is not None:
+        data["motivation_parameters"]["width"] = args.width
+    if args.payoff_k is not None:
+        data["motivation_parameters"]["payoff"]["k"] = args.payoff_k
+    if args.payoff_q0 is not None:
+        data["motivation_parameters"]["payoff"]["q0"] = args.payoff_q0
     return data
 
 
@@ -236,6 +245,9 @@ def run(args: argparse.Namespace) -> dict:
         "time_gap_low": data["motivation_parameters"]["time_gap_anchors"]["low"],
         "time_gap_high": data["motivation_parameters"]["time_gap_anchors"]["high"],
         "a_ped": data["velocity_init_parameters"]["a_ped"],
+        "width": data["motivation_parameters"]["width"],
+        "payoff_k": data["motivation_parameters"]["payoff"]["k"],
+        "payoff_q0": data["motivation_parameters"]["payoff"]["q0"],
         "entries": len(entries), "added": entrances.next_id - 1, "dropped": entrances.dropped,
         "door_open_s": t_open, "end_s": simulation.elapsed_time(),
         "remaining": simulation.agent_count(),
