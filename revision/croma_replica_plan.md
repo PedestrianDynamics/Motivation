@@ -431,3 +431,51 @@ and distance changes.
   (hM, long wait) like the hM blank runs.
 
 All four runs and all arms are reported, whatever the outcome.
+
+## Result of the sixth amendment (2026-11-09)
+
+`scripts/croma_other_runs.py`, `build/croma_other_runs/` (36 runs, none
+failed); stand-then-advance from `croma_timeseries.py --replica-dir
+build/croma_other_runs`. Run means over seeds 101–103.
+
+| run (label)        | arm        | depth [m] | front | overtaking ρ | rank–area ρ | discharge | stand→advance |
+|--------------------|------------|-----------|-------|--------------|-------------|-----------|---------------|
+| 1C070 (nM, norm85) | static     | 12.9      | 0.08  | 0.80         | −0.39       | 32        | 2 %           |
+|                    | V          | 12.0      | 0.08  | 0.70         | −0.39       | 29        | 3 %           |
+|                    | EVP        | 11.2      | 0.12  | 0.66         | −0.26       | 37        | 5 %           |
+|                    | experiment | 7.5       | 0.25  | 0.82         | 0.59        | 46        | 1 %           |
+| 2C080 (hM, norm85) | static     | 3.0       | 0.50  | 0.84         | −0.17       | 49        | 1 %           |
+|                    | V          | 2.9       | 0.51  | 0.62         | 0.11        | 79        | 0 %           |
+|                    | EVP        | 3.1       | 0.49  | 0.33         | 0.63        | 88        | 38 %          |
+|                    | experiment | 2.7       | 0.58  | 0.74         | 0.75        | 63        | 3 %           |
+| 2C130 (nM, norm70) | static     | 12.9      | 0.06  | 0.81         | −0.23       | 31        | 3 %           |
+|                    | V          | 13.0      | 0.07  | 0.71         | −0.28       | 29        | 8 %           |
+|                    | EVP        | 11.7      | 0.13  | 0.66         | −0.03       | 39        | 13 %          |
+|                    | experiment | 3.3       | 0.46  | 0.63         | 0.58        | 57        | 38 %          |
+| 2C150 (nM, norm70) | static     | 11.6      | 0.08  | 0.85         | 0.02        | 30        | 1 %           |
+|                    | V          | 10.9      | 0.07  | 0.80         | 0.06        | 29        | 7 %           |
+|                    | EVP        | 10.7      | 0.13  | 0.74         | 0.08        | 39        | 7 %           |
+|                    | experiment | 4.3       | 0.44  | 0.54         | 0.43        | 85        | 47 %          |
+
+Against the expectations stated in advance:
+- Static and V behave as expected: about the nM blank depth (11–13 m),
+  no stand-then-advance.
+- EVP does **not** compact over the longer nM waits: 10.7–11.7 m
+  against 3.3–4.3 m observed, and 7–13 % stand-then-advance against
+  38–47 %. The long-wait compaction of the norm70 runs is outside the
+  model, whether it comes from the wait or from the instruction.
+- 1C070 (short wait) is deeper than observed in every arm (11–13 m
+  against 7.5 m), as in the nM blank run 1C060 only partly.
+- 2C080 (hM, long wait) has the right depth in every arm. EVP is the
+  only arm with a rank–area relation close to the experiment (0.63
+  against 0.75; static −0.17, V 0.11), and again reorders more than
+  observed (0.33 against 0.74) and discharges too fast.
+
+Consequence for the stand-then-advance claim. Across the six runs with
+the measure, EVP produces the switch in the hM runs (2C070 33 %, 2C120
+34 %, 2C080 38 %), but the experiment shows it in 2C120 (45 %), 2C130
+(38 %) and 2C150 (47 %), not in 2C070 (0 %) or 2C080 (3 %). The match in
+2C120 is therefore one coincidence out of several runs, not support
+for the time dynamics. The rank–area relation is the measure on which
+EVP keeps doing better than the other arms in hM (now three of three
+hM runs).
