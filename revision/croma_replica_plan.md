@@ -375,3 +375,59 @@ of "limited front places", makes it worse. As expected in advance,
 motivation stays below 1.29 and the crowd never compacts. The hM
 instruction is therefore better modelled as a value change; a payoff
 change on top of it is not tested here.
+
+## Sixth amendment (2026-11-09, before any run): the four unused runs
+
+Written before the runs below. Nothing is fitted or selected; the
+reported fit and held-out results are unchanged.
+
+**Runs and labels** (from the PeTrack project names in the trajectory
+headers): 1C070 nM norm85, 2C080 hM norm85, 2C130 nM norm70, 2C150 nM
+norm70. The paper's four runs are all "blank". What the norm70 and
+norm85 instructions said is not yet known to us (question to the
+co-authors); the model has no term for them.
+
+| run   | label        | wait [s] | depth [m] | front frac. | discharge |
+|-------|--------------|----------|-----------|-------------|-----------|
+| 1C070 | nM, norm85   | 93       | 7.5       | 0.25        | 46        |
+| 2C080 | hM, norm85   | 215      | 2.7       | 0.58        | 63        |
+| 2C130 | nM, norm70   | 196      | 3.3       | 0.46        | 57        |
+| 2C150 | nM, norm70   | 193      | 4.3       | 0.44        | 85        |
+
+(Experimental values already computed by `croma_waiting.py`; seen
+before this amendment.)
+
+**Design.**
+- All three arms at their selected points: static per condition (nM:
+  buffer 1.0 m, v0 1.2 m/s, a_ped 0.1; hM: 0.1 m, 1.2 m/s, 0.5), V and
+  PVE at the low-anchor point (1.0 m, 1.2 m/s, 0.1) with the value
+  range of the run's label (nM [1, 3], hM [4, 7]).
+- Configs: `files/base_testing_<run>.json` copied from the blank run of
+  the same label (1C060 for nM, 2C070 for hM); the configs of a label
+  differ only in agent count and seed, which the replica overrides.
+- Seeds 101–103; 4 runs × 3 arms × 3 seeds = 36 runs.
+- Measures: the five replica measures and the waiting-phase share of
+  persons who stand still for 5 s and then advance more than 3 m
+  (`croma_timeseries.py`, exploratory as before).
+
+**What the runs can show.** 2C130 and 2C150 are nM runs that wait about
+twice as long as the blank runs and end compact (3.3–4.3 m, against
+9.8–13.9 m in the nM blank runs); 38 % and 47 % of persons stand and
+then advance. The static and fixed-value arms have no mechanism that
+depends on waiting time; in the blank runs they settle at a fixed
+depth. EVP can compact over a longer wait through the cascade of rank
+and distance changes.
+
+**Expectations, stated in advance.**
+- Static and V: about the depth they reach in the nM blank runs
+  (about 9 m), no stand-then-advance, regardless of wait.
+- EVP: unknown. If it compacts with the longer wait and produces
+  stand-then-advance in 2C130/2C150, the long-wait compaction is
+  within reach of the time dynamics. If it does not, the compaction
+  is due to the norm70 instruction or to something the model lacks;
+  the two cannot be separated with these runs, because wait and
+  instruction vary together.
+- 1C070 (nM, short wait) should look like the nM blank runs; 2C080
+  (hM, long wait) like the hM blank runs.
+
+All four runs and all arms are reported, whatever the outcome.
