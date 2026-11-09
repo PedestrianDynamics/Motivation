@@ -349,3 +349,29 @@ can only lower motivation behind the front. We therefore expect the
 payoff hypothesis alone to fall short of the value hypothesis on hM.
 If so, this supports modelling hM as a value change, possibly with a
 payoff change on top; it does not rule out a payoff effect.
+
+## Result of the fifth amendment (2026-11-09)
+
+`scripts/croma_payoff_vs_value.py`, `build/croma_payoff_vs_value/`.
+30 runs, none failed. Ranges over 2C070 and 2C120, run means over
+seeds 101–103:
+
+| hM hypothesis   | depth [m]  | front frac. | overtaking ρ | rank–area ρ    | discharge | score     |
+|-----------------|------------|-------------|--------------|----------------|-----------|-----------|
+| value [4, 7]    | 3.0–3.1    | 0.48–0.51   | 0.32–0.41    | 0.54–0.59      | 86–88     | 0.35–0.49 |
+| payoff q_0=0.1  | 11.6–11.8  | 0.07–0.09   | 0.33         | −0.51 to −0.42 | 30–31     | 2.32–2.48 |
+| payoff q_0=0.2  | 11.2–11.6  | 0.11–0.12   | 0.33         | −0.46 to −0.37 | 33        | 2.20–2.31 |
+| payoff q_0=0.4  | 10.6–10.9  | 0.13–0.15   | 0.31–0.33    | −0.34 to −0.27 | 38        | 1.99–2.08 |
+| payoff q_0=0.6  | 10.1–10.2  | 0.14–0.15   | 0.29–0.33    | −0.29 to −0.22 | 42–43     | 1.82–1.90 |
+| payoff q_0=0.8  | 9.4–9.8    | 0.15        | 0.29–0.34    | −0.22 to −0.18 | 44–45     | 1.74–1.77 |
+| experiment      | 3.2–3.3    | 0.44–0.49   | 0.46–0.66    | 0.42–0.51      | 63        |           |
+
+By the rule fixed in advance, the payoff hypothesis does not do as well
+as the value hypothesis: no level comes near its score (best 1.74
+against 0.35–0.49). With the nM value range the hM entrants form a
+stretched queue like nM (depth 9–12 m against 3.2–3.3 m observed),
+and the rank–area relation turns negative. Lowering q_0, the reading
+of "limited front places", makes it worse. As expected in advance,
+motivation stays below 1.29 and the crowd never compacts. The hM
+instruction is therefore better modelled as a value change; a payoff
+change on top of it is not tested here.
