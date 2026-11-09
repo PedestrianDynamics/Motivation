@@ -479,3 +479,52 @@ the measure, EVP produces the switch in the hM runs (2C070 33 %, 2C120
 for the time dynamics. The rank–area relation is the measure on which
 EVP keeps doing better than the other arms in hM (now three of three
 hM runs).
+
+## Seventh amendment (2026-11-09, before any run): number of rewarded places
+
+Written before the runs below. It adds a model prediction; it changes
+nothing in the fit or in the reported held-out results. No experiment
+is compared: the result is a prediction that an experiment can test.
+
+**Question.** In experiments that reward the first m of N people
+through a door, the number of rewarded places is the payoff structure.
+In the model it is the payoff inflection, q_0 ≈ m/N. With geometry,
+entries and the value range fixed, how does the waiting crowd change
+with q_0? The static model and the fixed-value model do not contain
+the payoff, so they predict no change.
+
+**Design.**
+- Model PVE at the selected low-anchor point (buffer 1.0 m, desired
+  speed 1.2 m/s, strength 0.1), value range [4, 7] (hM), k_P = 14, all
+  other parameters as in the fit.
+- Runs 2C070, 2C120 and 2C080 (the three hM entry sequences), seeds
+  101–103.
+- q_0 ∈ {0.1, 0.2, 0.4, 0.6, 0.8}. 5 × 3 × 3 = 45 runs, all run anew.
+- Control: model V on 2C070, seed 101, at q_0 = 0.1 and 0.8. The two
+  trajectories must be identical.
+
+**Already seen.** q_0 = 0.2, 0.4 and 0.6 on 2C070 and 2C120 were run in
+the sensitivity diagnostic: depth 4.0–4.2, 3.0–3.1 and 2.3–2.6 m, front
+fraction 0.39–0.41, 0.48–0.51 and 0.57–0.59. The direction of the
+effect on these two measures is therefore known. New here: the levels
+0.1 and 0.8, run 2C080 and the core measure.
+
+**Measures.** The five replica measures, and one new measure taken at
+door opening: the core fraction, the share of people present at
+opening whose Voronoi area in the opening frame (cut-off 1 m, as in the
+rank–area measure) is below 0.25 m², i.e. local density above
+4 persons/m².
+
+**Rule.** The prediction "more rewarded places, larger dense core" is
+stated in the paper only if, in each of the three runs, the seed-mean
+core fraction does not decrease from one q_0 level to the next and
+rises by at least 0.10 between q_0 = 0.1 and 0.8. All levels are
+reported whether or not the rule holds; none is selected.
+
+**Expectation, stated in advance.** Motivation is m = V(SE + P). The
+spatial term keeps people near the door motivated at any q_0, so the
+core does not vanish at q_0 = 0.1 and the core fraction is not
+proportional to q_0. Raising q_0 adds the payoff term for more people,
+so the core should grow and the depth shrink; above q_0 ≈ 0.6 the
+effect should level off, because the crowd is already near its
+compact depth (2.3–2.6 m at 0.6).
