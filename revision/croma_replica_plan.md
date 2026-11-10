@@ -528,3 +528,36 @@ proportional to q_0. Raising q_0 adds the payoff term for more people,
 so the core should grow and the depth shrink; above q_0 ≈ 0.6 the
 effect should level off, because the crowd is already near its
 compact depth (2.3–2.6 m at 0.6).
+
+## Result of the seventh amendment (2026-11-09)
+
+`scripts/croma_reward_places.py`, `build/croma_reward_places/`.
+47 runs, none failed. Ranges over 2C070, 2C120 and 2C080, run means
+over seeds 101–103:
+
+| q_0 | core frac. | depth [m] | front frac. | overtaking ρ | rank–area ρ | discharge |
+|-----|------------|-----------|-------------|--------------|-------------|-----------|
+| 0.1 | 0.19–0.23  | 4.7–6.1   | 0.33–0.39   | 0.30–0.36    | 0.34–0.54   | 77–78     |
+| 0.2 | 0.27–0.28  | 4.0–4.4   | 0.39–0.41   | 0.32–0.36    | 0.44–0.66   | 80–82     |
+| 0.4 | 0.35–0.38  | 3.0–3.1   | 0.48–0.51   | 0.32–0.41    | 0.54–0.63   | 86–88     |
+| 0.6 | 0.46–0.49  | 2.3–2.6   | 0.57–0.59   | 0.35–0.38    | 0.57–0.59   | 87–89     |
+| 0.8 | 0.61–0.63  | 2.1–2.2   | 0.67–0.68   | 0.43–0.49    | 0.38–0.44   | 87–89     |
+
+By the rule fixed in advance, the prediction holds in all three runs:
+the core fraction never decreases with q_0 and rises by 0.38–0.43
+between q_0 = 0.1 and 0.8. The seed ranges of neighbouring levels
+overlap only at 0.1/0.2 (2C080, 2C120). Control: model V gives the
+same trajectory at q_0 = 0.1 and 0.8.
+
+Against the expectation. As expected, the core does not vanish at
+q_0 = 0.1 (about a fifth of the crowd) and is not proportional to q_0:
+an eightfold q_0 gives a threefold core. Not as expected: the core
+fraction does not level off above q_0 = 0.6; its largest step is from
+0.6 to 0.8. The depth does level off (2.3–2.6 to 2.1–2.2 m). The
+rank–area relation is strongest at intermediate q_0 and weaker at
+both ends.
+
+Limits. The entries are those of the hM runs and the value range is
+[4, 7]; with the nM value range the payoff does not compact the crowd
+(fifth amendment), so the prediction is conditional on high value.
+Discharge is too high at every level, as in the fit (experiment 63).
