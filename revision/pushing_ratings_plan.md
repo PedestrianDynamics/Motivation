@@ -1,0 +1,57 @@
+# Does pushing change with position? Plan for the rating data
+
+Written 2027-01-01, before any relation between rating and position was
+computed from these data. Until then, only the file structure, the number of persons,
+the durations and the number of entries per category were looked at.
+
+**Question.** EVP assumes that motivation rises when a person gets closer
+to the goal and further to the front. The CROMA replica cannot test this
+assumption (comment R3.6). The rating data can, as far as motivation
+shows in visible pushing.
+
+**Data.** doi:10.34735/ped.2022.4 (Lügering, Üsten, Sieben): forward
+motion of every person in 14 runs of the corridor-width experiments
+(7 geometries, each with high, h0, and low, h-, motivation), rated as
+1 falling behind, 2 just walking, 3 mild pushing, 4 strong pushing, with
+trajectories. Ratings are sampled once per second, from the first frame
+until the person passes the entrance (y <= -0.17 m, as in the published
+script). Pushing means a rating of 3 or 4. Distance is measured to
+(0, -0.17) m; rank counts the persons still in front of the entrance.
+
+**Tests.** One value per run; exact Wilcoxon signed-rank test over the 7
+runs of each condition, two-sided, 5 %.
+1. *Position raises pushing.* Per person: share of pushing in the nearer
+   half of their own distance range minus the share in the farther half;
+   mean over persons. Persons with at least 6 s and 1 m of distance range.
+   Every person is compared with themselves, so stable differences
+   between persons cannot produce the effect.
+2. *Motivated persons are at the front from the start.* Spearman
+   correlation between initial distance and the share of pushing in the
+   first 3 s, for persons present at frame 0. Negative: front persons
+   push more from the start.
+3. *Peak just behind the front.* Share of pushing for ranks 6-15 minus
+   ranks 1-5, over the seconds with at least 15 persons waiting.
+   Positive: the peak is behind the front, against the EVP payoff.
+
+**Exploratory.** Share of pushing by rank group. Linear regression of
+pushing per run with one intercept per person, on distance, relative
+rank, elapsed time and number of neighbours within 0.8 m, because a
+person who moves forward also waits longer and stands in a denser crowd.
+
+**Limits known in advance.** The rating is visible behaviour, not
+motivation, and a dense crowd makes pushing both easier and more visible.
+The raters saw the position of the persons. Runs are small (42-75
+persons) and the geometry differs from CROMA. Nothing is fitted to these
+data, and no model parameter is changed because of them.
+
+**Already known.** Üsten et al. (2023) report from these data that the
+intensity of forward motion increases towards the bottleneck. Xu et al.
+report that pushing tendency falls with initial distance in low-motivation
+runs and shows no clear dependence in high-motivation runs.
+
+**Use.** All three outcomes are reported to the authors. If test 1 fails
+in a condition, the paper must not cite these data as support for the
+assumption in that condition.
+
+**Expectation.** Test 1 positive in both conditions, test 2 weak, test 3
+without a peak behind the front.
