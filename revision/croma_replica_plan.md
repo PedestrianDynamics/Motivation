@@ -613,3 +613,81 @@ seen; a further change needs a further amendment.
 each arm. hM crowds are slightly deeper than on 1.4 (up to 0.4 m), and
 EVP remains the only arm with the observed rank–area relation in hM.
 Reordering and discharge in hM stay off as before.
+
+## Ninth amendment (2027-01-01, before any run with the new mapping): one steepness for all mapping curves
+
+Written after the refit of the eighth amendment and its 36 further runs
+had been seen (see "Already seen"). It overrides the rule of the eighth
+amendment that no setting changes after the refit.
+
+**Why.** Three anchors do not determine the steepness of a logistic
+curve. The code chose it by a search that only asks for the normal
+anchor to be hit, and the result is close to arbitrary:
+- At the selected point (low = normal = 1.2 m/s) desired speed rose from
+  1.2 to 3.6 m/s between m = 1.06 and 1.10. The curves of 1.4 had this
+  step too; the paper describes smooth curves.
+- Moving the high time-gap anchor from 0.01 to 0.1 s changed the
+  steepness of the time gap from 3.0 to 10.6, which the eighth amendment
+  did not foresee.
+
+A fixed steepness alone does not solve this. In a single logistic curve
+the low anchor also shifts the part above m = 1: with k = 4, desired
+speed at m = 2 is 3.15 m/s for a low anchor of 1.0 m/s and 1.29 m/s for
+1.2 m/s. The fitted low anchors would then change the behavior of highly
+motivated agents, which the fit is not meant to do.
+
+**What changes.** Each parameter follows two logistic halves joined at
+the normal anchor y_n (m = 1):
+
+    y(m) = y_n + (y_a - y_n) tanh(k (m - 1) / 2) / tanh(k (m_a - 1) / 2)
+
+with the low anchor (m_a = 0.1) for m < 1 and the high anchor (m_a = 3)
+for m > 1. The curve passes through the three anchors for every k. The
+low anchor acts only below m = 1, the high anchor only above. The slope
+can change at m = 1; the value does not jump.
+- Steepness k = 2 for all parameters. This is a modelling choice, not
+  fitted and not derived from data.
+- The fit is repeated with k = 1 and k = 4.
+
+**What stays.** Anchors as in the configurations (low / normal / high):
+desired speed 0.5 / 1.2 / 3.6 m/s, time gap 2.0 / 1.0 / 0.1 s, buffer
+1.0 / 0.2 / 0.1 m, strength 0.1 / 0.5 / 1.8; the low anchors of speed,
+buffer and strength are replaced by the grid values. Grid, seeds, score,
+selection rule, value ranges, held-out measures and JuPedSim `5c6ca69`
+are unchanged. The static arm does not use the mapping: two of its runs
+(1C060 and 2C070, seed 101) were repeated with the new code and are
+identical to the refit. Its results are kept.
+
+**Runs.** Fixed value and EVP, full fit and hM prediction, for k = 2, 1
+and 4 (588 runs each). Then, with k = 2 only and the points it selects,
+the sixth amendment (fixed value and EVP), the sensitivity runs, the
+fifth and seventh amendments, the two-exit demonstration and the
+closed-door scenario.
+
+**Already seen.** With the old mapping on 2.0, every arm selected the
+same point as on 1.4. In hM (2C070, 2C120, 2C080):
+
+| | static | fixed value | EVP | observed |
+|---|---|---|---|---|
+| rank–area ρ | −0.13 to 0.01 | 0.19–0.23 | 0.57–0.66 | 0.42–0.75 |
+| overtaking ρ | 0.90–0.93 | 0.58–0.61 | 0.35–0.43 | 0.46–0.74 |
+| discharge in 60 s | 51 | 86–88 | 87–89 | 63 |
+
+No arm gave the relation in 1C070, 2C130 and 2C150. The form and the
+values of k were chosen from the curves alone. Before this text, the new
+mapping was run only to check that the code works (2C070, seed 101,
+k = 4, fixed value and EVP); no measure was computed from these runs.
+
+**Rule.** The k = 2 results replace the earlier ones in the paper
+whatever they show, including a different selected point. The main
+result is the hM prediction of rank–area. It holds at a given k if, in
+both 2C070 and 2C120, the mean over the seeds of EVP is closer to the
+observed value than both the fixed-value and the static mean. The
+outcome is reported for all three k. If it fails for k = 1 or 4, the
+paper states that the result depends on the steepness; if it fails for
+k = 2, the paper no longer claims it. k is not changed afterwards.
+
+**Expectation, stated in advance.** The result holds for all three k.
+Desired speed now rises gradually above m = 1, so discharge in hM may
+fall towards the observed value. The selected point may change, because
+the low anchors no longer affect agents above m = 1.
