@@ -751,4 +751,17 @@ w, k_P and q_0 are varied one at a time.
 
 **Two-exit demonstration.** All 100 agents leave, 65 and 35 per exit.
 
-Open: the closed-door scenario.
+
+**Closed-door scenario, k = 2** (`build/jps2_k2/closed_door`, 5 models ×
+N = 40 and 80 × 10 seeds). Median rank–area ρ: EVP 0.70 (N = 40) and
+0.75 (N = 80), fixed value 0.67 and 0.53, static 0.13 and 0.07. Interior
+frames, N = 80: EVP 0.61. Partial ρ of V on final rank given initial
+rank, N = 80: EVP −0.55; 0.06–0.13 where V does not act.
+
+**What sets the discharge, k = 2** (`build/jps2_k2/croma_discharge`, 84
+runs, none failed), persons in 60 s, reference in brackets:
+- hM, high v0 2.4 / 1.8 m/s: EVP 71–72 / 60–68 (76), fixed value 58–59 /
+  56 (62–63).
+- hM, high time gap 0.3 / 0.5 s: EVP 73–74 / 70–72 (76), fixed value
+  61–62 / 59–61 (62–63).
+- nM, low time gap 1.5–1.0 s: EVP 34–41 (33–40), fixed value 33–35 (33).
