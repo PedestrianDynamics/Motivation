@@ -871,3 +871,57 @@ nM, without a rule: at 1.3 m the equal-value arm is close to EVP. At its
 own point (2.0 m) its rank–area ρ is negative in all five runs (−0.47 to
 −0.23). Crowd-level measures cannot show whether values decide who
 advances.
+
+## Eleventh amendment (2027-01-01, before any run): fit of the expectancy and payoff parameters
+
+Reviewer 3 (R3.3) asks why w, ε, α, k_P and q_0 are set by hand. They are
+now fitted. Only runs at the default values have been made with the new
+options; they equal the earlier trajectories exactly (2C070 and 1C060,
+seed 101).
+
+**Fit.** `scripts/croma_evt_fit.py`, EVP with individual values. Runs
+1C060, 2C020, 2C070, 2C120 and the score of the anchor fit (depth, front
+fraction, discharge), mean over the four runs, one parameter set for both
+conditions. Ranges: w 4–20 m, ε 0.02–0.4, α 3–9, k_P 3–30 (logarithmic),
+q_0 0.1–0.9 (linear). Differential evolution with 32 points and seven
+generations after the first (256 points), simulation seed 101, optimizer
+seed 1. The ten best points are repeated with seeds 101–103; the lowest
+mean score is selected. No extension, whatever the result.
+
+**Final runs.** Selected point, all eight runs, seeds 101–110: EVP, and
+EVP with equal values. The fixed-value model contains only α: twelve
+levels from 3 to 9, seeds 101–103, same score; its best level runs in the
+same way. The static model has none of these parameters.
+
+**Scope.** The low anchors stay at the point selected with the default
+parameters (1.3 m, 1.2 m/s, 0.1), so the fit is sequential. The normal
+and high anchors and k = 2 are unchanged (R3.14 stays open). ε is the
+floor of the spatial expectancy only; the lower limit of m stays 0.1.
+
+**Rules.**
+1. *The fit improves the model* only if the mean score over the four runs
+   not used in the fit (1C070, 2C080, 2C130, 2C150) is lower than with
+   the default values, ten seeds each, and the 95 % t interval of the
+   difference paired by seed excludes zero. A lower score on the fit runs
+   alone is not an improvement.
+2. *A parameter is determined by the data* only if its values among the
+   ten repeated points span less than a quarter of its range (on the
+   scale of the search) and the selected value is not within 5 % of a
+   bound. The ten points come from one converging search, so a narrow
+   span is necessary, not sufficient. The span is reported for all five.
+3. Rank–area and overtaking ρ are not in the score. They are reported at
+   the selected point for all hM runs, whatever they show. The main
+   result holds at the fitted point only if EVP is closer to the observed
+   rank–area ρ than the fixed-value model in all three hM runs.
+
+The fit is a secondary analysis. The parameter set of the paper is not
+changed by it; the authors decide on its role afterwards.
+
+**Already seen.** The sensitivity table (w 5 and 15, k_P 7 and 28, q_0 0.2
+and 0.6, one at a time) and all results at the default values.
+
+**Expectation, stated in advance.** Several combinations fit about
+equally well, since w, q_0 and α all shift motivation, and k_P hardly
+matters. The fit may lower the hM discharge (too high by about a third)
+with a larger α, which lowers motivation and could weaken the rank–area
+relation. The excess reordering in hM probably remains.

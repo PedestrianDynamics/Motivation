@@ -329,6 +329,8 @@ def init_motivation_model(
         motivation_mode=motivation_mode,
         payoff_k=float(payoff_params["k"]),
         payoff_q0=float(payoff_params["q0"]),
+        value_scale=float(_data["motivation_parameters"].get("value_scale", 14.0 / 3.0)),
+        expectancy_floor=float(_data["motivation_parameters"].get("expectancy_floor", 0.1)),
         rank_tie_tolerance_m=float(payoff_params["rank_tie_tolerance_m"]),
         payoff_update_interval_s=payoff_update_interval_s,
     )

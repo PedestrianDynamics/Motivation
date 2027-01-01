@@ -161,6 +161,8 @@ class EVPStrategy(MotivationStrategy):
     motivation_mode: str = "PVE"
     payoff_k: float = 8.0
     payoff_q0: float = 0.5
+    value_scale: float = VALUE_SCALE_ALPHA
+    expectancy_floor: float = 0.1
     rank_tie_tolerance_m: float = 1e-3
     payoff_update_interval_s: float = 1.0
     payoff_update_interval_steps: int = 1
@@ -316,12 +318,14 @@ class EVPStrategy(MotivationStrategy):
         return "EVPStrategy"
 
     @staticmethod
-    def expectancy(_distance: float, _width: float, _height: float) -> float:
-        """Calculate scaled spatial expectancy ES in [0.1, 1.0]."""
+    def expectancy(
+        _distance: float, _width: float, _height: float, _floor: float = 0.1
+    ) -> float:
+        """Calculate scaled spatial expectancy ES in [_floor, 1.0]."""
         if _height <= 0:
             return 1.0
         if _distance >= _width:
-            return 0.1
+            return _floor
 
         expr = 1 / ((_distance / _width) ** 2 - 1)
         if np.isinf(expr):
@@ -331,7 +335,7 @@ class EVPStrategy(MotivationStrategy):
         # At d=0: expr=-1 => raw_max = 1 + height.
         max_raw = float(1 + _height)
         normalized = float(clamp((raw - 1.0) / (max_raw - 1.0), 0.0, 1.0))
-        return float(clamp(0.1 + 0.9 * normalized, 0.1, 1.0))
+        return float(clamp(_floor + (1.0 - _floor) * normalized, _floor, 1.0))
 
     @staticmethod
     def competition(N: int, c0: float, N0: float, percent: float, Nmax: float) -> float:
@@ -384,11 +388,12 @@ class EVPStrategy(MotivationStrategy):
             params["seed"] = None
 
         value = float(self.pedestrian_value[agent_id])
-        V_unit = value / self.VALUE_SCALE_ALPHA
+        V_unit = value / self.value_scale
         SE_unit = EVPStrategy.expectancy(
             distance,
             self.width,
             self.height,
+            self.expectancy_floor,
         )
         P_unit = float(self.payoff_cache.get(agent_id, 1.0))
         E_unit = SE_unit + P_unit
@@ -417,7 +422,7 @@ class EVPStrategy(MotivationStrategy):
         # ES
         E = []
         for dist in distances:
-            E.append(self.expectancy(dist, self.width, self.height))
+            E.append(self.expectancy(dist, self.width, self.height, self.expectancy_floor))
 
         ax0.plot(distances, E)
         ax0.grid(alpha=0.3)

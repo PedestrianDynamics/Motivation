@@ -62,6 +62,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--width", type=float, help="Override the expectancy range w [m].")
     parser.add_argument("--payoff-k", type=float, help="Override the payoff steepness k_P.")
     parser.add_argument("--payoff-q0", type=float, help="Override the payoff inflection q_0.")
+    parser.add_argument("--value-scale", type=float, help="Override the value scale alpha.")
+    parser.add_argument("--expectancy-floor", type=float, help="Override the expectancy floor epsilon.")
     parser.add_argument("--min-value", type=float, help="Override the lower end of the value range.")
     parser.add_argument("--max-value", type=float, help="Override the upper end of the value range.")
     parser.add_argument("--uniform-value", action="store_true",
@@ -116,6 +118,10 @@ def load_config(args: argparse.Namespace, n_agents: int) -> dict:
         data["motivation_parameters"]["payoff"]["k"] = args.payoff_k
     if args.payoff_q0 is not None:
         data["motivation_parameters"]["payoff"]["q0"] = args.payoff_q0
+    if args.value_scale is not None:
+        data["motivation_parameters"]["value_scale"] = args.value_scale
+    if args.expectancy_floor is not None:
+        data["motivation_parameters"]["expectancy_floor"] = args.expectancy_floor
     if args.min_value is not None:
         data["motivation_parameters"]["min_value"] = args.min_value
     if args.max_value is not None:
@@ -236,6 +242,8 @@ def run(args: argparse.Namespace) -> dict:
         "width": data["motivation_parameters"]["width"],
         "payoff_k": data["motivation_parameters"]["payoff"]["k"],
         "payoff_q0": data["motivation_parameters"]["payoff"]["q0"],
+        "value_scale": data["motivation_parameters"].get("value_scale"),
+        "expectancy_floor": data["motivation_parameters"].get("expectancy_floor"),
         "min_value": data["motivation_parameters"]["min_value"],
         "max_value": data["motivation_parameters"]["max_value"],
         "entries": len(entries), "added": entrances.next_id - 1, "dropped": entrances.dropped,
