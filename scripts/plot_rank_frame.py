@@ -5,14 +5,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from jupedsim.internal.notebook_utils import read_sqlite_file
 from matplotlib.patches import Circle
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.gate_simulation import read_sqlite_file
 
 
 def _label_text_color(rgba: tuple[float, float, float, float]) -> str:

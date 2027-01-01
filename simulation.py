@@ -17,16 +17,20 @@ from datetime import datetime
 from typing import Any, TypeAlias, cast
 from xml.etree.ElementTree import Element, ElementTree, SubElement
 
-import jupedsim as jps
 import numpy as np
 import pandas as pd
 import typer
-from jupedsim.distributions import distribute_by_number
-from jupedsim.internal.notebook_utils import read_sqlite_file
-from shapely import Polygon
+from jupedsim import distribute_by_number
+from shapely import Polygon, box, union_all
 
 from src import motivation_mapping as mmap
 from src import motivation_model as mm
+from src.gate_simulation import (
+    Agent,
+    AgentParameters,
+    GateSimulation,
+    read_sqlite_file,
+)
 from src.inifile_parser import (
     parse_accessible_areas,
     parse_destinations,
@@ -43,14 +47,12 @@ from src.inifile_parser import (
     parse_theta_max_upper_bound,
     parse_time_step,
     parse_velocity_init_parameters,
-    parse_way_points,
 )
 from src.logger_config import init_logger
 from src.utilities import (
     build_geometry,
     calculate_distance,
     distribute_and_add_agents,
-    init_journey,
 )
 
 # import cProfile
@@ -58,6 +60,8 @@ from src.utilities import (
 
 
 Point: TypeAlias = tuple[float, float]
+DOOR_Y = 20.0  # gate line [m]
+GATE = (-0.02, DOOR_Y - 0.01)  # where agents head while the gate is closed
 MOTIVATION_CSV_HEADER = (
     "frame,id,time,motivation,x,y,value,rank_abs,rank_q,payoff_p,rank_update_flag"
 )
@@ -357,7 +361,6 @@ def init_simulation(
     _fps: int,
     _trajectory_path: pathlib.Path,
     from_file: bool = True,
-    model: Any = None,
 ) -> Any:
     """Initialize geometry.
 
@@ -372,115 +375,50 @@ def init_simulation(
     if from_file:
         logging.info("Init geometry from WKT")
 
-        # Original exterior ring
-        exterior = [
-            (-8.88, -20.1),
-            (8.3, -20.1),
-            (8.3, 27.95),
-            (-8.88, 27.95),
-            (-8.88, -20.1),
-        ]
-
-        # Interior rings (excluding the door)
-        interior_rings = [
-            # Left cutout
+        # Inside of the corridor walls: funnel, corridor and gate opening
+        room = Polygon(
             [
-                (-10, -20),
-                (-3.57, -3),
-                # (-2, -3),
-                # (-2, -2.8),
-                (-3.57, -2.8),
-                (-3.57, 19.57),
-                (-1.52, 19.57),
-                (-1.37, 19.57),
-                (-0.87, 19.57),
-                (-0.72, 19.57),
-                (-0.42, 19.57),
-                (-0.42, 21.23),
-                (-0.72, 21.23),
-                (-0.87, 21.09),
-                (-1.37, 21.09),
-                (-1.52, 21.23),
-                (-1.67, 21.23),
-                (-1.67, 21.18),
-                (-1.545, 21.18),
-                (-1.42, 21.065),
-                (-1.42, 19.735),
-                (-1.545, 19.62),
-                (-3.62, 19.62),
-                (-3.59, -3),
-                (-10, -20),
-            ],
-            # Right cutout
-            [
-                (10, -20),
+                (-8.88, -20.1),
+                (8.3, -20.1),
+                (8.3, -15.505),
                 (3.57, -3),
-                # (2, -3),
-                # (2, -2.8),
                 (3.57, -2.8),
                 (3.64, 19.64),
                 (1.47, 19.57),
-                (1.32, 19.57),
-                (0.82, 19.57),
-                (0.67, 19.57),
                 (0.38, 19.57),
-                (0.38, 21.23),
-                (0.67, 21.23),
-                (0.82, 21.09),
-                (1.32, 21.09),
-                (1.47, 21.23),
-                (1.62, 21.23),
-                (1.62, 21.18),
-                (1.495, 21.18),
-                (1.37, 21.065),
-                (1.37, 19.735),
-                (1.495, 19.62),
-                (3.69, 19.69),
-                (3.62, -3),
-                (10, -20),
-            ],
-            # Bottom strip
-            # [(3.55, -3), (2, -3), (2, -3.2), (3.55, -3.2), (3.55, -3)],
-            # [(-3.55, -3), (-2, -3), (-2, -3.2), (-3.55, -3.2), (-3.55, -3)],
-        ]
-
-        # Door coordinates
-        door = [(-0.41, 20), (0.37, 20), (0.37, 21), (-0.41, 21), (-0.41, 20)]
-        #  door2 = [
-        #     (-0.41, 19.9),
-        #     (0.37, 19.9),
-        #     (0.37, 19.8),
-        #     (-0.41, 19.8),
-        #     (-0.41, 19.9),
-        # ]
-
-        # Create closed geometry (with door)
-        geometry_closed = Polygon(exterior, interior_rings + [door])
-
-        # Create open geometry (without door)
-        geometry_open = Polygon(exterior, interior_rings)
+                (0.38, DOOR_Y),
+                (-0.42, DOOR_Y),
+                (-0.42, 19.57),
+                (-3.57, 19.57),
+                (-3.57, -3),
+                (-8.88, -17.039),
+            ]
+        )
+        passage = box(-0.42, DOOR_Y, 0.38, 21.23)
+        outside = box(-8.88, 21.23, 8.3, 27.95)
+        geometry_closed = room
+        geometry_open = union_all([room, passage, outside])
 
     else:
         logging.info("Init geometry from data")
         geometry_open = build_geometry(accessible_areas)
         geometry_closed = build_geometry(accessible_areas)
     # areas = build_areas(destinations, labels)
-    simulation = jps.Simulation(
-        model=model or jps.CollisionFreeSpeedModelV3(),
+    simulation = GateSimulation(
         geometry=geometry_closed,
         dt=_time_step,
-        trajectory_writer=jps.SqliteTrajectoryWriter(
-            output_file=pathlib.Path(_trajectory_path), every_nth_frame=_fps
-        ),
+        output_file=pathlib.Path(_trajectory_path),
+        every_nth_frame=_fps,
+        gate=GATE,
     )
     logging.info("Init simulation done.")
     return simulation, geometry_open
 
 
 def process_agent(
-    agent: jps.Agent,
+    agent: Agent,
     door: Point,
-    simulation: jps.Simulation,
+    simulation: GateSimulation,
     motivation_model: mm.MotivationModel,
     file_handle: _io.TextIOWrapper,
     frame_to_write: int,
@@ -540,7 +478,7 @@ def process_agent(
 
 
 def run_simulation_loop(
-    simulation: jps.Simulation,
+    simulation: GateSimulation,
     geometry_open: Any,
     door: Point,
     motivation_model: mm.MotivationModel,
@@ -553,7 +491,7 @@ def run_simulation_loop(
     """Run the simulation loop to process agents and write motivation information to a CSV file.
 
     Args:
-        simulation (jps.Simulation): The simulation instance.
+        simulation (GateSimulation): The simulation instance.
         door (Point): The coordinates of the door.
         motivation_model (mm.MotivationModel): The motivation model used for agents.
         simulation_time (float): The total simulation time.
@@ -604,6 +542,7 @@ def run_simulation_loop(
                 frame_to_write += 1
             simulation.iterate()
 
+        simulation.close()
         logging.info(f">>> Agents still in simulation: {simulation.agent_count()}")
         with profile_function("Writing motivation data to csv file"):
             for items in buffer:
@@ -611,16 +550,14 @@ def run_simulation_loop(
 
 
 def create_agent_parameters(
-    _data: dict[str, Any], simulation: jps.Simulation
-) -> tuple[list[jps.CollisionFreeSpeedModelV3AgentParameters], list[list[Point]]]:
+    _data: dict[str, Any], simulation: GateSimulation
+) -> tuple[list[AgentParameters], list[list[Point]]]:
     """Create the model parameters."""
-    way_points = parse_way_points(_data)
-    way_points = []
     destinations_dict = parse_destinations(_data)
     destinations: list[list[Point]] = cast(
         list[list[Point]], list(destinations_dict.values())
     )
-    journey_id, exit_ids, wp_ids = init_journey(simulation, way_points, destinations)
+    exit_ids = [simulation.add_exit_stage(e) for e in destinations]
     normal_v_0 = parse_normal_v_0(_data)
     normal_time_gap = parse_normal_time_gap(_data)
     radius = parse_radius(_data)
@@ -629,29 +566,23 @@ def create_agent_parameters(
     agent_parameters_list = []
     a_ped, d_ped, a_wall, d_wall = parse_velocity_init_parameters(_data)
 
-    if not wp_ids:
-        stage_id = exit_ids[0]
-    else:
-        stage_id = wp_ids[0]
-
     for exit_id in exit_ids:
-        agent_parameters = jps.CollisionFreeSpeedModelV3AgentParameters(
-            journey_id=journey_id,
-            stage_id=stage_id,
-            radius=radius,
-            desired_speed=normal_v_0,
-            time_gap=normal_time_gap,
-            strength_neighbor_repulsion=a_ped,
-            range_neighbor_repulsion=d_ped,
-            strength_geometry_repulsion=a_wall,
-            range_geometry_repulsion=d_wall,
-            agent_buffer=agent_buffer,
+        agent_parameters_list.append(
+            AgentParameters(
+                exit_id=exit_id,
+                model={
+                    "radius": radius,
+                    "desired_speed": normal_v_0,
+                    "time_gap": normal_time_gap,
+                    "strength_neighbor_repulsion": a_ped,
+                    "range_neighbor_repulsion": d_ped,
+                    "strength_geometry_repulsion": a_wall,
+                    "range_geometry_repulsion": d_wall,
+                    "agent_buffer": agent_buffer,
+                    "theta_max_upper_bound": theta_max_upper_bound,
+                },
+            )
         )
-        if hasattr(agent_parameters, "theta_max_upper_bound"):
-            agent_parameters.theta_max_upper_bound = theta_max_upper_bound
-        elif hasattr(agent_parameters, "thetaMaxUpperBound"):
-            agent_parameters.thetaMaxUpperBound = theta_max_upper_bound
-        agent_parameters_list.append(agent_parameters)
 
     return (agent_parameters_list, destinations)
 

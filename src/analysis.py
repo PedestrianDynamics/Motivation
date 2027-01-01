@@ -11,13 +11,13 @@ import numpy.typing as npt
 import pandas as pd
 import pedpy
 import streamlit as st
-from jupedsim.internal.notebook_utils import read_sqlite_file
 from matplotlib import cm
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
 from matplotlib.figure import Figure as matplotlib_fig
 from pedpy.column_identifier import FRAME_COL, ID_COL
 
+from .gate_simulation import read_sqlite_file
 from .inifile_parser import parse_fps
 from .plotting import (
     plot_density_time_series,

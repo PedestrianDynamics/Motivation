@@ -53,8 +53,8 @@ testing: | $(FIG)
 	$(PY) scripts/crowd_shape.py --traj-dir $(CROMA) --runs-dir $(OUT)/testing_runs --output $(OUT)/crowd_shape.csv
 
 # CROMA replica: fit of the three models, held-out table and waiting-phase
-# time series. Needs a jupedsim release with the V3 wall fix (PR #1721);
-# not yet part of paper-figures. REPLICA_PY may point to such a build.
+# time series. Needs jupedsim 2.0 (see requirements.txt); not yet part of
+# paper-figures. REPLICA_PY may point to an environment with it.
 REPLICA_PY ?= $(PY)
 replica: | $(FIG)
 	$(REPLICA_PY) scripts/croma_waiting.py --traj-dir $(CROMA) --output $(OUT)/croma_waiting.csv

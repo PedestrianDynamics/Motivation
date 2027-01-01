@@ -1,7 +1,7 @@
 streamlit
 shapely>=2.0.6
 jsonschema
-jupedsim==1.4.0
+jupedsim @ git+https://github.com/PedestrianDynamics/jupedsim@5c6ca69f46d900165c7ecc3e394cc81197420f3d
 plotly
 numpy>=2.2,<2.3
 matplotlib==3.10.8

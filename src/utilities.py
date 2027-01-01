@@ -4,13 +4,11 @@ import glob
 import json
 import logging
 import os
-import random
 from math import sqrt
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, TypeAlias
 
-import jupedsim as jps
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -19,6 +17,8 @@ import streamlit as st
 from pedpy import Cutoff, compute_individual_voronoi_polygons
 from shapely import GeometryCollection, Polygon
 from shapely.ops import unary_union
+
+from src.gate_simulation import AgentParameters, GateSimulation
 
 Point: TypeAlias = tuple[float, float]
 
@@ -86,50 +86,6 @@ def build_geometry(
     return combined_area
 
 
-def init_journey(
-    simulation: jps.Simulation,
-    way_points: list[tuple[Point, float]],
-    exits: list[list[Point]],
-) -> tuple[int, list[int], list[int]]:
-    """Init goals of agents to follow.
-
-    Add waypoints and exits to journey. Then register journey in simulation
-
-    :param simulation:
-    :param way_points: defined as a list of (point, distance)
-    :returns: journey id and stage id
-
-    """
-    # log_info("Init journey with: ")
-    # log_info(f"{ way_points= }")
-    # log_info(f"{ exits= }")
-    exit_ids: list[int] = []
-    wp_ids = []
-    journey = jps.JourneyDescription()
-    for way_point, distance in way_points:
-        logging.info(f"add way_point: {way_point}, distance: {distance}")
-        wp_id = simulation.add_waypoint_stage((way_point[0], way_point[1]), distance)
-        wp_ids.append(wp_id)
-        journey.add(wp_id)
-
-    for e in exits:
-        # log_info(f"add {e}")
-        exit_id = simulation.add_exit_stage(e)
-        exit_ids.append(exit_id)
-        journey.add(exit_id)
-
-    chosen_id = random.choice(exit_ids)
-    logging.info(f"{chosen_id}, {exit_ids}")
-    stage_id = chosen_id
-    for wp_id in wp_ids:
-        journey.set_transition_for_stage(
-            wp_id, jps.Transition.create_fixed_transition(stage_id)
-        )
-
-    journey_id = int(simulation.add_journey(journey))
-    return journey_id, exit_ids, wp_ids
-
-
 def calculate_distance(p1: Point, p2: Point) -> float:
     """Calculate Euclidean distance between two points."""
     return sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2)
@@ -145,8 +101,8 @@ def calculate_centroid(points: list[Point]) -> Point:
 
 
 def distribute_and_add_agents(
-    simulation: jps.Simulation,
-    agent_parameters_list: list[jps.CollisionFreeSpeedModelV2AgentParameters],
+    simulation: GateSimulation,
+    agent_parameters_list: list[AgentParameters],
     positions: list[Point],
     exit_positions: list[list[Point]],
 ) -> list[int]:

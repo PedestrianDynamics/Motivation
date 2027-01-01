@@ -40,7 +40,7 @@ def test_mapper_anchor_hits_and_constant_range() -> None:
             "mapping_function": "logistic",
             "motivation_min": 0.1,
             "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
             "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
             "strength_neighbor_repulsion_anchors": {
                 "low": 0.1,
@@ -60,7 +60,7 @@ def test_mapper_anchor_hits_and_constant_range() -> None:
 
     assert math.isclose(mapper.time_gap(MOTIVATION_LOW, 1.0), 2.0, abs_tol=1e-6)
     assert math.isclose(mapper.time_gap(MOTIVATION_NORMAL, 1.0), 1.0, abs_tol=0.01)
-    assert math.isclose(mapper.time_gap(MOTIVATION_HIGH, 1.0), 0.01, abs_tol=1e-6)
+    assert math.isclose(mapper.time_gap(MOTIVATION_HIGH, 1.0), 0.1, abs_tol=1e-6)
 
     assert math.isclose(mapper.buffer(MOTIVATION_LOW), 1.0, abs_tol=1e-6)
     assert math.isclose(mapper.buffer(MOTIVATION_NORMAL), 0.1, abs_tol=1e-4)
@@ -88,7 +88,7 @@ def test_mapper_monotonicity_for_default_anchors() -> None:
             "mapping_function": "logistic",
             "motivation_min": 0.1,
             "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
             "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
             "strength_neighbor_repulsion_anchors": {
                 "low": 0.1,
@@ -119,7 +119,7 @@ def test_non_monotonic_strength_anchors_raise_explicit_error() -> None:
                 "mapping_function": "logistic",
                 "motivation_min": 0.1,
                 "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-                "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+                "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
                 "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
                 "strength_neighbor_repulsion_anchors": {
                     "low": 0.9,
@@ -139,7 +139,7 @@ def test_logistic_mapping_keeps_monotonicity() -> None:
             "inflection_target": 1.0,
             "motivation_min": 0.1,
             "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
             "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
             "strength_neighbor_repulsion_anchors": {
                 "low": 0.1,
@@ -161,7 +161,7 @@ def test_manual_logistic_k_is_applied_per_parameter() -> None:
             "inflection_target": 1.0,
             "motivation_min": 0.1,
             "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
             "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
             "strength_neighbor_repulsion_anchors": {
                 "low": 0.1,

@@ -84,7 +84,7 @@
         "time_gap_anchors": {
             "low": 2.0,
             "normal": 1.0,
-            "high": 0.01
+            "high": 0.1
         },
         "buffer_anchors": {
             "low": 1.0,

@@ -16,8 +16,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+JuPedSim is built from source until 2.0 is released; this needs a C++20
+compiler and Rust 1.88 or later.
+
 The paper figures were produced with Python 3.13 and the exact versions
-in `requirements-lock.txt` (jupedsim 1.4.0, pedpy 1.4.0, matplotlib
+in `requirements-lock.txt` (jupedsim 2.0 at `5c6ca69`, pedpy 1.4.0, matplotlib
 3.10.8). Other versions can change results: pedpy 1.5 changed its
 loader API, and other matplotlib versions change the pixels.
 

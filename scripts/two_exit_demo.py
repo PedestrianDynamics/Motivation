@@ -32,6 +32,7 @@ import shapely
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 import simulation as sim_mod
+from src.gate_simulation import AgentParameters, GateSimulation
 
 ROOM = shapely.box(-8.0, 0.0, 8.0, 10.0)
 EXIT_X = (-4.0, 4.0)
@@ -71,19 +72,20 @@ def geometry() -> tuple[shapely.Polygon, list[shapely.Polygon]]:
     return shapely.union_all([ROOM, *corridors]), exits
 
 
-def agent_template(data: dict, journey_id: int, stage_id: int) -> jps.CollisionFreeSpeedModelV3AgentParameters:
+def agent_template(data: dict, exit_id: int) -> AgentParameters:
     a_ped, d_ped, a_wall, d_wall = sim_mod.parse_velocity_init_parameters(data)
-    return jps.CollisionFreeSpeedModelV3AgentParameters(
-        journey_id=journey_id,
-        stage_id=stage_id,
-        radius=data["velocity_init_parameters"]["radius"],
-        desired_speed=sim_mod.parse_normal_v_0(data),
-        time_gap=sim_mod.parse_normal_time_gap(data),
-        strength_neighbor_repulsion=a_ped,
-        range_neighbor_repulsion=d_ped,
-        strength_geometry_repulsion=a_wall,
-        range_geometry_repulsion=d_wall,
-        agent_buffer=data["motivation_parameters"]["agent_buffer"],
+    return AgentParameters(
+        exit_id=exit_id,
+        model={
+            "radius": data["velocity_init_parameters"]["radius"],
+            "desired_speed": sim_mod.parse_normal_v_0(data),
+            "time_gap": sim_mod.parse_normal_time_gap(data),
+            "strength_neighbor_repulsion": a_ped,
+            "range_neighbor_repulsion": d_ped,
+            "strength_geometry_repulsion": a_wall,
+            "range_geometry_repulsion": d_wall,
+            "agent_buffer": data["motivation_parameters"]["agent_buffer"],
+        },
     )
 
 
@@ -107,17 +109,8 @@ def run(args: argparse.Namespace) -> Path:
     traj_path.unlink(missing_ok=True)
 
     walkable, exits = geometry()
-    simulation = jps.Simulation(
-        model=jps.CollisionFreeSpeedModelV3(),
-        geometry=walkable,
-        dt=dt,
-        trajectory_writer=jps.SqliteTrajectoryWriter(output_file=traj_path, every_nth_frame=every_nth),
-    )
-    templates = []
-    for exit_polygon in exits:
-        stage_id = simulation.add_exit_stage(exit_polygon)
-        journey_id = simulation.add_journey(jps.JourneyDescription([stage_id]))
-        templates.append(agent_template(data, journey_id, stage_id))
+    simulation = GateSimulation(geometry=walkable, dt=dt, output_file=traj_path, every_nth_frame=every_nth)
+    templates = [agent_template(data, simulation.add_exit_stage(e)) for e in exits]
 
     radius = data["velocity_init_parameters"]["radius"]
     starts = jps.distribute_by_number(polygon=START_AREA, number_of_agents=args.agents,
@@ -156,8 +149,7 @@ def run(args: argparse.Namespace) -> Path:
             frame += 1
         simulation.iterate()
 
-    # the writer buffers frames and writes them only on close()
-    simulation._writer.close()
+    simulation.close()
     csv_path = args.output_dir / f"two_exit_seed{args.seed}_motivation.csv"
     csv_path.write_text(sim_mod.MOTIVATION_CSV_HEADER + ",goal\n" + "\n".join(rows) + "\n")
     record = {

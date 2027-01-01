@@ -18,7 +18,7 @@ DEFAULT_MAPPING_BLOCK: dict[str, Any] = {
     "motivation_min": DEFAULT_MOTIVATION_MIN,
     "inflection_target": MOTIVATION_NORMAL,
     "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-    "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.01},
+    "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
     "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
     "strength_neighbor_repulsion_anchors": {"low": 0.0, "normal": 0.1, "high": 0.9},
     "use_manual_logistic_k": False,

@@ -17,7 +17,7 @@ itsdangerous==2.2.0
 jinja2==3.1.6
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-jupedsim==1.4.0
+jupedsim @ git+https://github.com/PedestrianDynamics/jupedsim@5c6ca69f46d900165c7ecc3e394cc81197420f3d
 kiwisolver==1.5.1
 librt==0.16.0
 markdown-it-py==4.2.0

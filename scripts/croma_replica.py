@@ -7,17 +7,13 @@ y >= 20 m), then opens. The run ends when everyone has passed the door
 or after --after-open seconds.
 
 The simulation itself is simulation.py's: the same geometry (closed and
-open), CollisionFreeSpeedModelV3, agent parameters, motivation model and
+open), MotivationCollisionFreeSpeedModel, agent parameters, motivation model and
 per-agent parameter update. Only the population (entries replayed
 instead of placed at t = 0) and the door timing differ.
 
   --mode BASE_MODEL  static: every agent keeps normal_v_0 / normal_time_gap
   --mode V           static individual values from [min_value, max_value]
   --mode PVE         full EVP
-
-With --static-params (BASE_MODEL only) the static arm runs on
-CollisionFreeSpeedModelV2 with a parameter set calibrated in
-jupedsim-dakota-calibration (crowdqueue/results/*.json) instead of V3.
 """
 
 from __future__ import annotations
@@ -28,7 +24,6 @@ import logging
 import sys
 from pathlib import Path
 
-import jupedsim as jps
 import numpy as np
 import pandas as pd
 import shapely
@@ -42,8 +37,7 @@ CROMA_FPS = 50.0
 DOOR_Y = 20.0
 FREE_SPACING = 0.02  # extra clearance when placing an entrant [m]
 GIVE_UP_S = 10.0  # drop an entrant that finds no free spot for this long
-# inside the corridor walls of simulation.py; its walkable area also holds the space
-# outside those 2-5 cm walls, which a nudged entrant could otherwise land in
+# entrants are placed only here, inside the corridor walls of simulation.py
 CORRIDOR = shapely.box(-3.57, -3.0, 3.57, 19.57)
 
 
@@ -69,8 +63,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--payoff-q0", type=float, help="Override the payoff inflection q_0.")
     parser.add_argument("--min-value", type=float, help="Override the lower end of the value range.")
     parser.add_argument("--max-value", type=float, help="Override the upper end of the value range.")
-    parser.add_argument("--static-params", type=Path,
-                        help="Dakota result JSON: run the static arm on CFSM V2 with its params.")
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--after-open", type=float, default=120.0)
     parser.add_argument("--output", type=Path, required=True, help="Trajectory sqlite to write.")
@@ -126,22 +118,6 @@ def load_config(args: argparse.Namespace, n_agents: int) -> dict:
     return data
 
 
-def static_v2_template(template, params_file: Path, args: argparse.Namespace):
-    """CFSM V2 agent parameters from a dakota result file; --time-gap/--desired-speed override."""
-    p = json.loads(params_file.read_text())["params"]
-    return jps.CollisionFreeSpeedModelV2AgentParameters(
-        journey_id=template.journey_id,
-        stage_id=template.stage_id,
-        radius=p["radius"],
-        desired_speed=args.desired_speed if args.desired_speed is not None else p["desired_speed"],
-        time_gap=args.time_gap if args.time_gap is not None else p["time_gap"],
-        strength_neighbor_repulsion=p["strength_neighbor"],
-        range_neighbor_repulsion=p["range_neighbor"],
-        strength_geometry_repulsion=p["strength_geometry"],
-        range_geometry_repulsion=p["range_geometry"],
-    )
-
-
 def free_spot(x: float, y: float, live: list[tuple[float, float]], region, min_dist: float) -> bool:
     if not region.contains(shapely.Point(x, y)):
         return False
@@ -195,20 +171,13 @@ def run(args: argparse.Namespace) -> dict:
     dt = sim_mod.parse_time_step(data)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.unlink(missing_ok=True)
-    if args.static_params is not None and args.mode != "BASE_MODEL":
-        raise SystemExit("--static-params needs --mode BASE_MODEL")
-    v2 = args.static_params is not None
     simulation, geometry_open = sim_mod.init_simulation(
         data, dt, sim_mod.parse_fps(data), args.output, from_file=True,
-        model=jps.CollisionFreeSpeedModelV2() if v2 else None,
     )
     templates, _ = sim_mod.create_agent_parameters(data, simulation)
     radius = data["velocity_init_parameters"]["radius"]
-    if v2:
-        templates[0] = static_v2_template(templates[0], args.static_params, args)
-        radius = templates[0].radius
-    # entrants appear near y = -1 m, far from the door; inside CORRIDOR the open
-    # geometry has no holes (and geometry_open itself is an invalid polygon)
+    # entrants appear near y = -1 m, far from the door; inside CORRIDOR the
+    # geometry has no obstacles
     region = CORRIDOR.buffer(-(radius + 0.03))
     ids = list(range(1, len(entries) + 1))
     model = sim_mod.init_motivation_model(data, ids, [(x, y) for _, x, y in entries])
@@ -234,16 +203,16 @@ def run(args: argparse.Namespace) -> dict:
             agent_positions=positions,
             number_agents_in_simulation=simulation.agent_count(),
         )
-        if not v2 and simulation.iteration_count() % every_nth == 0:
+        if simulation.iteration_count() % every_nth == 0:
             for agent in simulation.agents():
                 sim_mod.process_agent(agent, door, simulation, model, None, 0, 0, data)
         simulation.iterate()
     record = {
         "run": args.run, "mode": args.mode, "seed": args.seed,
-        "model": f"V2:{args.static_params.stem}" if v2 else "V3",
-        "time_gap": templates[0].time_gap if v2 else data["motivation_parameters"]["normal_time_gap"],
-        "desired_speed": templates[0].desired_speed if v2 else data["motivation_parameters"]["normal_v_0"],
-        "agent_buffer": None if v2 else data["motivation_parameters"]["agent_buffer"],
+        "model": "MotivationCollisionFreeSpeedModel",
+        "time_gap": data["motivation_parameters"]["normal_time_gap"],
+        "desired_speed": data["motivation_parameters"]["normal_v_0"],
+        "agent_buffer": data["motivation_parameters"]["agent_buffer"],
         "buffer_low": data["motivation_parameters"]["buffer_anchors"]["low"],
         "v0_low": data["motivation_parameters"]["desired_speed_anchors"]["low"],
         "strength_low": data["motivation_parameters"]["strength_neighbor_repulsion_anchors"]["low"],
@@ -260,9 +229,7 @@ def run(args: argparse.Namespace) -> dict:
         "door_open_s": t_open, "end_s": simulation.elapsed_time(),
         "remaining": simulation.agent_count(),
     }
-    # the writer buffers 100 frames and writes them only on close();
-    # init_simulation does not return it
-    simulation._writer.close()
+    simulation.close()
     return record
 
 

@@ -109,7 +109,7 @@ def main() -> None:
 |---|---:|---:|---:|---|
 | Motivation (m) | 0.0 | 0.5 | 1.0 | Clamped by m in [m_min, 1] |
 | Desired speed (v0_tilde) [m/s] | 0.5 | 1.2 | 3.6 | Logistic |
-| Time gap (T_tilde) [s] | 2.0 | 1.0 | 0.01 | Logistic |
+| Time gap (T_tilde) [s] | 2.0 | 1.0 | 0.1 | Logistic |
 | Buffer (b_tilde) [m] | 1.0 | 0.1 | 0.0 | Logistic |
 | Strength neighbor repulsion (A_tilde) | A_low | A_normal | A_high | Logistic; anchors from `strength_neighbor_repulsion_anchors` |
 | Range neighbor repulsion (D_tilde) | d_ped | d_ped | d_ped | Constant |
