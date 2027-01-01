@@ -976,3 +976,14 @@ The excess reordering remains, and so do the misses in nM (2C130 and
 from about 12 to about 7 persons per minute. As expected, the fit
 lowers motivation through α and weakens the rank–area relation slightly;
 k_P is not determined.
+
+Limits of this reading:
+- The best single-seed score (0.317) appeared in the last generation.
+  The selected point is the best one found within the fixed budget, not
+  a proven minimum.
+- The second-best of the ten points has w = 19.2 m, within 5 % of the
+  upper search bound, so the upper end of w may be set by the range.
+- nM does not only fail to improve: 1C060 gets worse for EVP (+0.043 ±
+  0.037), and 1C060, 2C020 and 2C150 get worse with equal values.
+- The default ε, k_P and q_0 lie inside the ranges of the ten points; the
+  default w (10 m) and α (4.67) lie just below theirs.
