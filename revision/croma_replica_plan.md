@@ -561,3 +561,55 @@ Limits. The entries are those of the hM runs and the value range is
 [4, 7]; with the nM value range the payoff does not compact the crowd
 (fifth amendment), so the prediction is conditional on high value.
 Discharge is too high at every level, as in the fit (experiment 63).
+
+## Eighth amendment (2027-01-01, before the refit): JuPedSim 2.0 and the high time-gap anchor
+
+Written before the runs below, but after a pilot on the same code base
+(see "Already seen").
+
+**Why.** All replica runs so far need an unreleased 1.4 build with the
+wall fix. There will be no further 1.4 release, and the fix is part of
+JuPedSim 2.0 (PR #1748). The model is the same, renamed from
+`CollisionFreeSpeedModelV3` to `MotivationCollisionFreeSpeedModel`.
+The results move to 2.0 so that they can be reproduced from a release.
+
+**What changes.**
+- JuPedSim `5c6ca69` (master, 2026-12-21). The final numbers are
+  produced again with the 2.0 release.
+- High time-gap anchor: 0.1 s instead of 0.01 s, in all configurations.
+  The model admits time gaps from 0.1 to 10 s. 1.4 checked this only
+  when an agent was added, so the EVP arm ran below the range in hM; 2.0
+  checks every change. The anchor is set to the bound, not fitted.
+- Gate: 2.0 cannot change a geometry during a run. When the gate opens,
+  all agents are moved with their full state to a second simulation with
+  the open geometry.
+- Geometry: same inner dimensions, without the 1 cm slits beside the
+  closed door, which 2.0 rejects. While the door is closed, agents head
+  for the centre of the door instead of a slit.
+- Goal: agents are steered along the shortest path to the exit, as in
+  1.4, not along the floor field of 2.0. Walls behind an agent no longer
+  act on it; this is part of the 2.0 model.
+
+**What stays.** Grid, seeds, score, selection rule, value ranges,
+held-out measures and the other anchors. The fit is repeated in full for
+the three arms (1164 runs), then the sixth amendment (36 runs). The
+sensitivity runs, the fifth and seventh amendments, the two-exit
+demonstration and the closed-door scenario follow with the same settings.
+
+**Already seen.** A pilot ran the three arms at the points selected on
+1.4, on all eight runs with seeds 101–103, on the same JuPedSim commit.
+It clamped the time gap at 0.1 s instead of moving the anchor, which
+affected 16–27 % of the EVP updates in hM and none elsewhere. EVP in hM
+gave rank–area ρ 0.58–0.66 and overtaking ρ 0.35–0.47; static and fixed
+value stayed at −0.18 to 0.21 for rank–area. The direction of the hM
+result is therefore known. New here: the fit on 2.0 and the anchor.
+
+**Rule.** The 2.0 results replace the 1.4 results in the paper whatever
+they show, including a different selected point. The 1.4 results stay in
+this file. No setting listed above is changed after the refit has been
+seen; a further change needs a further amendment.
+
+**Expectation, stated in advance.** The same grid point is selected in
+each arm. hM crowds are slightly deeper than on 1.4 (up to 0.4 m), and
+EVP remains the only arm with the observed rank–area relation in hM.
+Reordering and discharge in hM stay off as before.
