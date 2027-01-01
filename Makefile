@@ -18,7 +18,7 @@ MODELS   := se v p pve base_model
 
 export MOTIVATION_SCENARIOS_DIR := $(abspath $(SCEN))
 
-.PHONY: paper-figures simulations aggregate schematics trajectories croma testing replica two-exit seed-figures check manifest compare install-figures
+.PHONY: paper-figures simulations aggregate schematics trajectories croma testing replica pushing-ratings two-exit seed-figures check manifest compare install-figures
 
 paper-figures: simulations aggregate schematics trajectories croma testing seed-figures check manifest
 
@@ -65,6 +65,12 @@ replica: | $(FIG)
 	$(PY) scripts/croma_results_table.py --fit-dir $(OUT)/croma_value_ablation --experiment $(OUT)/croma_waiting.csv --output $(FIG)/croma_heldout_table.tex
 	$(PY) scripts/croma_timeseries.py --traj-dir $(CROMA) --replica-dir $(OUT)/croma_anchor_fit --output-dir $(OUT)/croma_timeseries
 	$(PY) scripts/plot_croma_timeseries.py --input-dir $(OUT)/croma_timeseries --output-dir $(FIG)
+
+# Pushing ratings against distance and rank (doi:10.34735/ped.2022.4). The
+# annotated *.txt files of the archive belong in $(OUT)/pushing_ratings.
+pushing-ratings: | $(FIG)
+	$(PY) scripts/pushing_ratings.py --data-dir $(OUT)/pushing_ratings
+	$(PY) scripts/plot_pushing_ratings.py --input-dir $(OUT)/pushing_ratings --output-dir $(FIG)
 
 # Two-exit demonstration: distance and rank per goal (Appendix).
 two-exit: | $(FIG)
