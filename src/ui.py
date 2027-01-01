@@ -328,13 +328,12 @@ def ui_mapping_parameters(data: dict[str, Any]) -> None:
             step=0.01,
             help="Lower clamp for motivation.",
         )
-        mapping["inflection_target"] = st.number_input(
-            "Inflection target (m)",
-            min_value=0.0,
-            max_value=1.0,
-            value=float(mapping.get("inflection_target", 0.5)),
-            step=0.1,
-            help="Logistic midpoint parameter m0.",
+        mapping["steepness"] = st.number_input(
+            "Steepness k",
+            min_value=0.1,
+            value=float(mapping["steepness"]),
+            step=0.5,
+            help="Steepness of all mapping curves.",
         )
 
         st.markdown("**Desired speed anchors**")
@@ -432,58 +431,13 @@ def ui_mapping_parameters(data: dict[str, Any]) -> None:
             value=float(mapping["strength_neighbor_repulsion_anchors"]["high"]),
             step=0.01,
         )
-        mapping["use_manual_logistic_k"] = st.checkbox(
-            "Use manual logistic k",
-            value=bool(mapping.get("use_manual_logistic_k", False)),
-            help="Override fitted k values per parameter while keeping low/high anchors.",
-        )
-        mapping.setdefault("logistic_k", {})
-        if mapping["use_manual_logistic_k"]:
-            st.markdown("**Manual k values**")
-            c1, c2 = st.columns(2)
-            mapping["logistic_k"]["desired_speed"] = c1.number_input(
-                "k(v0)",
-                value=float(mapping["logistic_k"].get("desired_speed", 10.0)),
-                step=0.1,
-                format="%.3f",
-            )
-            mapping["logistic_k"]["time_gap"] = c2.number_input(
-                "k(T)",
-                value=float(mapping["logistic_k"].get("time_gap", 10.0)),
-                step=0.1,
-                format="%.3f",
-            )
-            c1, c2 = st.columns(2)
-            mapping["logistic_k"]["buffer"] = c1.number_input(
-                "k(buffer)",
-                value=float(mapping["logistic_k"].get("buffer", 10.0)),
-                step=0.1,
-                format="%.3f",
-            )
-            mapping["logistic_k"]["strength_neighbor_repulsion"] = c2.number_input(
-                "k(A)",
-                value=float(
-                    mapping["logistic_k"].get("strength_neighbor_repulsion", 10.0)
-                ),
-                step=0.1,
-                format="%.3f",
-            )
-
         vparams = data["velocity_init_parameters"]
         try:
-            mapper = mmap.MotivationParameterMapper(
+            mmap.MotivationParameterMapper(
                 mapping_block=mapping,
                 normal_v_0=float(params["normal_v_0"]),
                 range_default=float(vparams["d_ped"]),
             )
-            st.markdown("**Fitted logistic k**")
-            for key, label in (
-                ("desired_speed", "k(v0)"),
-                ("time_gap", "k(T)"),
-                ("buffer", "k(buffer)"),
-                ("strength_neighbor_repulsion", "k(A)"),
-            ):
-                st.caption(f"{label} = {mapper.logistic_parameters[key].k:.2f}")
         except ValueError as exc:
             st.error(f"Logistic config error: {exc}")
 

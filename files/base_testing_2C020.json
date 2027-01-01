@@ -75,7 +75,7 @@
         },
         "mapping_function": "logistic",
         "motivation_min": 0.0,
-        "inflection_target": 1.0,
+        "steepness": 2.0,
         "desired_speed_anchors": {
             "low": 0.5,
             "normal": 1.2,
@@ -95,13 +95,6 @@
             "low": 0.1,
             "normal": 0.5,
             "high": 1.8
-        },
-        "use_manual_logistic_k": false,
-        "logistic_k": {
-            "desired_speed": 10.0,
-            "time_gap": 10.0,
-            "buffer": 10.0,
-            "strength_neighbor_repulsion": 10.0
         },
         "motivation_doors": [
             {

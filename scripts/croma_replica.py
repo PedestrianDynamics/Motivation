@@ -57,6 +57,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--v0-high", type=float, help="Override the high desired-speed anchor (V, PVE).")
     parser.add_argument("--time-gap-low", type=float, help="Override the low time-gap anchor (V, PVE).")
     parser.add_argument("--time-gap-high", type=float, help="Override the high time-gap anchor (V, PVE).")
+    parser.add_argument("--steepness", type=float, help="Override the steepness k of the mapping (V, PVE).")
     parser.add_argument("--a-ped", type=float, help="Override a_ped (static neighbour strength).")
     parser.add_argument("--width", type=float, help="Override the expectancy range w [m].")
     parser.add_argument("--payoff-k", type=float, help="Override the payoff steepness k_P.")
@@ -103,6 +104,8 @@ def load_config(args: argparse.Namespace, n_agents: int) -> dict:
         data["motivation_parameters"]["time_gap_anchors"]["low"] = args.time_gap_low
     if args.time_gap_high is not None:
         data["motivation_parameters"]["time_gap_anchors"]["high"] = args.time_gap_high
+    if args.steepness is not None:
+        data["motivation_parameters"]["steepness"] = args.steepness
     if args.a_ped is not None:
         data["velocity_init_parameters"]["a_ped"] = args.a_ped
     if args.width is not None:

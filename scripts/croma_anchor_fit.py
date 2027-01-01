@@ -19,6 +19,7 @@ import sqlite3
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -43,7 +44,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--experiment", type=Path, default=PROJECT_ROOT / "build" / "croma_waiting.csv")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "build" / "croma_anchor_fit")
+    parser.add_argument("--steepness", type=float, help="Steepness k of the mapping (V, PVE). Default: config.")
     return parser.parse_args()
+
+
+def steep_replica(job: tuple, steepness: float) -> dict:
+    """Run replica with another steepness of the mapping."""
+    return replica(job, ("--steepness", str(steepness)))
 
 
 def point_args(mode: str, buffer: float, speed: float, strength: float) -> list[str]:
@@ -54,13 +61,13 @@ def point_args(mode: str, buffer: float, speed: float, strength: float) -> list[
             "--strength-low", str(strength)]
 
 
-def replica(job: tuple) -> dict:
+def replica(job: tuple, extra: tuple[str, ...] = ()) -> dict:
     mode, run, point, seed, out_dir = job
     buffer, speed, strength = point
     out = out_dir / mode / f"{run}_b{buffer}_v{speed}_a{strength}_s{seed}.sqlite"
     cmd = [sys.executable, str(PROJECT_ROOT / "scripts" / "croma_replica.py"), "--run", run,
            "--mode", mode, "--time-gap", "1.0", *point_args(mode, buffer, speed, strength),
-           "--seed", str(seed), "--after-open", str(DISCHARGE_WINDOW_S), "--output", str(out)]
+           "--seed", str(seed), "--after-open", str(DISCHARGE_WINDOW_S), "--output", str(out), *extra]
     row = {"mode": mode, "run": run, "buffer": buffer, "speed": speed, "strength": strength, "seed": seed}
     proc = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=PROJECT_ROOT)
     if proc.returncode != 0:
@@ -85,9 +92,10 @@ def score(table: pd.DataFrame, exp: pd.DataFrame) -> pd.Series:
     return ok.groupby(["condition", "buffer", "speed", "strength"])["score"].mean()
 
 
-def run_jobs(jobs: list[tuple], workers: int) -> pd.DataFrame:
+def run_jobs(jobs: list[tuple], workers: int, steepness: float | None = None) -> pd.DataFrame:
+    run = replica if steepness is None else partial(steep_replica, steepness=steepness)
     with ProcessPoolExecutor(workers) as pool:
-        table = pd.DataFrame(list(pool.map(replica, jobs)))
+        table = pd.DataFrame(list(pool.map(run, jobs)))
     table["condition"] = table["run"].map({r: c for c, runs in RUNS.items() for r in runs})
     return table
 
@@ -103,14 +111,14 @@ def main() -> None:
     exp = pd.read_csv(args.experiment)[["run", *MEASURES]]
     conditions = ["nM", "hM"] if args.mode == "BASE_MODEL" else ["nM"]
     table = run_jobs([j for c in conditions for j in grid_jobs(args.mode, c, args.output_dir)],
-                     args.workers)
+                     args.workers, args.steepness)
     scores = score(table, exp)
     selected = {c: scores.loc[c].idxmin() for c in conditions}
     if args.mode != "BASE_MODEL":  # hM is predicted from the nM point
         selected["hM"] = selected["nM"]
         hm_jobs = [(args.mode, run, selected["hM"], seed, args.output_dir)
                    for run, seed in itertools.product(RUNS["hM"], SEEDS)]
-        table = pd.concat([table, run_jobs(hm_jobs, args.workers)], ignore_index=True)
+        table = pd.concat([table, run_jobs(hm_jobs, args.workers, args.steepness)], ignore_index=True)
     table.to_csv(args.output_dir / f"grid_{args.mode}.csv", index=False)
     print(f"failed: {int((table['status'] != 'ok').sum())} of {len(table)}")
     for c in conditions:

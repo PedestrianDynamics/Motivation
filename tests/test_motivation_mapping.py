@@ -11,21 +11,30 @@ from src.motivation_mapping import (
     MOTIVATION_LOW,
     MOTIVATION_NORMAL,
     AnchorValues,
+    LogisticCurve,
     MotivationParameterMapper,
     clamp_motivation,
-    evaluate_logistic,
-    fit_logistic_from_anchors,
 )
 
 
-def test_fit_logistic_tracks_anchor_points() -> None:
-    anchors = AnchorValues(low=0.5, normal=1.2, high=3.6)
-    params = fit_logistic_from_anchors(anchors, inflection_target=MOTIVATION_NORMAL)
-    assert math.isclose(evaluate_logistic(MOTIVATION_LOW, params), 0.5, abs_tol=1e-6)
-    assert math.isclose(
-        evaluate_logistic(MOTIVATION_NORMAL, params), 1.2, abs_tol=0.3
-    )
-    assert math.isclose(evaluate_logistic(MOTIVATION_HIGH, params), 3.6, abs_tol=1e-6)
+@pytest.mark.parametrize("steepness", [1.0, 2.0, 4.0])
+@pytest.mark.parametrize("low", [0.6, 0.8, 1.0, 1.2])
+def test_curve_passes_through_all_anchors(low: float, steepness: float) -> None:
+    curve = LogisticCurve(AnchorValues(low=low, normal=1.2, high=3.6), steepness)
+    assert math.isclose(curve.evaluate(MOTIVATION_LOW), low)
+    assert math.isclose(curve.evaluate(MOTIVATION_LOW + 1e-9), low, abs_tol=1e-6)
+    assert math.isclose(curve.evaluate(MOTIVATION_NORMAL), 1.2)
+    assert math.isclose(curve.evaluate(MOTIVATION_HIGH - 1e-9), 3.6, abs_tol=1e-6)
+    assert math.isclose(curve.evaluate(MOTIVATION_HIGH), 3.6)
+
+
+def test_low_anchor_has_no_effect_above_normal_motivation() -> None:
+    slow = LogisticCurve(AnchorValues(low=0.6, normal=1.2, high=3.6), 2.0)
+    flat = LogisticCurve(AnchorValues(low=1.2, normal=1.2, high=3.6), 2.0)
+    assert slow.evaluate(0.5) < flat.evaluate(0.5) == 1.2
+    for m in (1.0, 1.1, 1.5, 2.0, 2.9):
+        assert slow.evaluate(m) == flat.evaluate(m)
+    assert math.isclose(flat.evaluate(1.5), 2.3504, abs_tol=1e-4)
 
 
 def test_clamp_motivation_normalized_bounds() -> None:
@@ -136,7 +145,6 @@ def test_logistic_mapping_keeps_monotonicity() -> None:
     mapper = MotivationParameterMapper(
         mapping_block={
             "mapping_function": "logistic",
-            "inflection_target": 1.0,
             "motivation_min": 0.1,
             "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
             "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
@@ -154,34 +162,14 @@ def test_logistic_mapping_keeps_monotonicity() -> None:
     assert values == sorted(values)
 
 
-def test_manual_logistic_k_is_applied_per_parameter() -> None:
+def test_steepness_is_shared_by_all_curves() -> None:
     mapper = MotivationParameterMapper(
-        mapping_block={
-            "mapping_function": "logistic",
-            "inflection_target": 1.0,
-            "motivation_min": 0.1,
-            "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
-            "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
-            "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
-            "strength_neighbor_repulsion_anchors": {
-                "low": 0.1,
-                "normal": 0.6,
-                "high": 0.9,
-            },
-            "use_manual_logistic_k": True,
-            "logistic_k": {
-                "desired_speed": 2.5,
-                "time_gap": -1.25,
-                "buffer": -2.0,
-                "strength_neighbor_repulsion": 1.75,
-            },
-        },
-        normal_v_0=1.2,
-        range_default=0.4,
+        mapping_block={"steepness": 4.0}, normal_v_0=1.2, range_default=0.4
     )
-    assert math.isclose(mapper.logistic_parameters["desired_speed"].k, 2.5)
-    assert math.isclose(mapper.logistic_parameters["time_gap"].k, -1.25)
-    assert math.isclose(mapper.logistic_parameters["buffer"].k, -2.0)
-    assert math.isclose(
-        mapper.logistic_parameters["strength_neighbor_repulsion"].k, 1.75
-    )
+    curves = (mapper.speed_curve, mapper.time_gap_curve, mapper.buffer_curve, mapper.strength_curve)
+    assert {curve.steepness for curve in curves} == {4.0}
+
+
+def test_steepness_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="steepness must be positive"):
+        LogisticCurve(AnchorValues(low=0.5, normal=1.2, high=3.6), 0.0)

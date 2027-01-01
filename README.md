@@ -179,7 +179,7 @@ All simulation parameters are in `files/base_{MODEL}.json`. Key settings:
 | Parameter | Location in JSON | Paper value |
 |---|---|---|
 | Motivation mode | `motivation_parameters.motivation_mode` | PVE / BASE_MODEL / P / V / SE |
-| Auto-k logistic | `motivation_parameters.use_manual_logistic_k` | `false` |
+| Mapping steepness k | `motivation_parameters.steepness` | `2.0` |
 | Seeds | `motivation_parameters.seed` | 101–110 (set by pipeline) |
 | Number of agents | `simulation_parameters.number_agents` | 40 or 80 |
 | Door open time | `simulation_parameters.open_door_time` | 100 (> sim time → closed) |

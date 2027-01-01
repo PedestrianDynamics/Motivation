@@ -4,30 +4,22 @@ from __future__ import annotations
 
 import copy
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 MOTIVATION_LOW = 0.1
 MOTIVATION_NORMAL = 1.0
 MOTIVATION_HIGH = 3.0
-FIT_EPSILON = 1e-6
 DEFAULT_MOTIVATION_MIN = MOTIVATION_LOW
 
 DEFAULT_MAPPING_BLOCK: dict[str, Any] = {
     "mapping_function": "logistic",
     "motivation_min": DEFAULT_MOTIVATION_MIN,
-    "inflection_target": MOTIVATION_NORMAL,
+    "steepness": 2.0,
     "desired_speed_anchors": {"low": 0.5, "normal": 1.2, "high": 3.6},
     "time_gap_anchors": {"low": 2.0, "normal": 1.0, "high": 0.1},
     "buffer_anchors": {"low": 1.0, "normal": 0.1, "high": 0.0},
     "strength_neighbor_repulsion_anchors": {"low": 0.0, "normal": 0.1, "high": 0.9},
-    "use_manual_logistic_k": False,
-    "logistic_k": {
-        "desired_speed": 10.0,
-        "time_gap": 10.0,
-        "buffer": 10.0,
-        "strength_neighbor_repulsion": 10.0,
-    },
 }
 
 
@@ -44,16 +36,6 @@ def clamp_motivation(
     """Clamp motivation to the supported mapping domain."""
     _ = normal_v_0
     return clamp(motivation, motivation_min, MOTIVATION_HIGH)
-
-
-@dataclass(frozen=True)
-class LogisticParams:
-    """Parameters for y = y_min + (y_max-y_min)/(1+exp(-k*(x-m0)))."""
-
-    y_min: float
-    y_max: float
-    k: float
-    m0: float
 
 
 @dataclass(frozen=True)
@@ -86,123 +68,41 @@ class AnchorValues:
         )
 
 
-def _logistic_fraction(x: float, k: float, m0: float) -> float:
-    return 1.0 / (1.0 + math.exp(-k * (x - m0)))
-
-
-def _predict_y2_from_k(k: float, anchors: AnchorValues, m0: float) -> float:
-    x1, x2, x3 = MOTIVATION_LOW, MOTIVATION_NORMAL, MOTIVATION_HIGH
-    s1 = _logistic_fraction(x1, k, m0)
-    s2 = _logistic_fraction(x2, k, m0)
-    s3 = _logistic_fraction(x3, k, m0)
-    denom = s3 - s1
-    if abs(denom) < 1e-14:
-        raise ValueError("Degenerate logistic fit: s3 == s1.")
-    delta = (anchors.high - anchors.low) / denom
-    y_min = anchors.low - delta * s1
-    return y_min + delta * s2
-
-
-def fit_logistic_from_anchors(
-    anchors: AnchorValues, inflection_target: float
-) -> LogisticParams:
-    """Fit logistic parameters from three anchors on the active motivation scale."""
-    if not anchors.is_monotonic():
-        raise ValueError(
-            "Anchor values must be monotonic for logistic mapping. "
-            f"Got low={anchors.low}, normal={anchors.normal}, high={anchors.high}."
-        )
-
-    if not (MOTIVATION_LOW <= inflection_target <= MOTIVATION_HIGH):
-        raise ValueError(
-            f"inflection_target must be in [{MOTIVATION_LOW}, {MOTIVATION_HIGH}]. "
-            f"Got {inflection_target}."
-        )
-
-    increasing = anchors.high >= anchors.low
-    k_candidates = [i * 0.05 for i in range(1, 4001)]
-    if not increasing:
-        k_candidates = [-k for k in k_candidates]
-    m0_candidates = [
-        MOTIVATION_LOW + i * 0.01
-        for i in range(
-            int(round((MOTIVATION_HIGH - MOTIVATION_LOW) / 0.01)) + 1
-        )
-    ]
-
-    best_k = k_candidates[0]
-    best_m0 = inflection_target
-    best_err = float("inf")
-    for m0 in m0_candidates:
-        for k in k_candidates:
-            y2 = _predict_y2_from_k(k, anchors, m0)
-            err = abs(y2 - anchors.normal)
-            err += 1e-4 * abs(m0 - inflection_target)
-            if err < best_err:
-                best_err = err
-                best_k = k
-                best_m0 = m0
-
-    s1 = _logistic_fraction(MOTIVATION_LOW, best_k, best_m0)
-    s3 = _logistic_fraction(MOTIVATION_HIGH, best_k, best_m0)
-    denom = s3 - s1
-    delta = (anchors.high - anchors.low) / denom
-    y_min = anchors.low - delta * s1
-    y_max = y_min + delta
-    return LogisticParams(y_min=y_min, y_max=y_max, k=best_k, m0=best_m0)
-
-
-def logistic_from_endpoints_and_k(
-    low: float, high: float, k: float, m0: float
-) -> LogisticParams:
-    """Build logistic params from low/high anchor endpoints and chosen k."""
-    s1 = _logistic_fraction(MOTIVATION_LOW, k, m0)
-    s3 = _logistic_fraction(MOTIVATION_HIGH, k, m0)
-    denom = s3 - s1
-    if abs(denom) < 1e-12:
-        raise ValueError("Manual k is too close to zero and causes degenerate mapping.")
-    delta = (high - low) / denom
-    y_min = low - delta * s1
-    y_max = y_min + delta
-    return LogisticParams(y_min=y_min, y_max=y_max, k=k, m0=m0)
-
-
-def evaluate_logistic(x: float, params: LogisticParams) -> float:
-    """Evaluate logistic function."""
-    s = _logistic_fraction(x, params.k, params.m0)
-    return params.y_min + (params.y_max - params.y_min) * s
-
-
-@dataclass
+@dataclass(frozen=True)
 class LogisticCurve:
-    """Logistic curve with endpoint clamping."""
+    """Two logistic halves with one steepness, joined at the normal anchor.
+
+    Each half runs from the normal anchor to the low or high anchor, so the
+    low anchor has no effect above normal motivation, nor the high one below.
+    """
 
     anchors: AnchorValues
-    x_low: float = MOTIVATION_LOW
-    x_normal: float = MOTIVATION_NORMAL
-    x_high: float = MOTIVATION_HIGH
-    params: LogisticParams | None = None
-    _params: LogisticParams = field(init=False, repr=False)
-    inflection_target: float = 1.5
+    steepness: float
 
     def __post_init__(self) -> None:
-        if self.params is not None:
-            self._params = self.params
-            return
-
-        self._params = fit_logistic_from_anchors(self.anchors, self.inflection_target)
+        if not self.anchors.is_monotonic():
+            raise ValueError(
+                "Anchor values must be monotonic for logistic mapping. "
+                f"Got low={self.anchors.low}, normal={self.anchors.normal}, "
+                f"high={self.anchors.high}."
+            )
+        if self.steepness <= 0:
+            raise ValueError(f"steepness must be positive. Got {self.steepness}.")
 
     def evaluate(self, x: float) -> float:
         """Evaluate with hard endpoint clamping."""
-        if x <= self.x_low:
+        if x <= MOTIVATION_LOW:
             return self.anchors.low
-        if x >= self.x_high:
+        if x >= MOTIVATION_HIGH:
             return self.anchors.high
 
-        y = evaluate_logistic(x, self._params)
-        y_min = min(self.anchors.low, self.anchors.normal, self.anchors.high)
-        y_max = max(self.anchors.low, self.anchors.normal, self.anchors.high)
-        return clamp(y, y_min, y_max)
+        x_end, y_end = MOTIVATION_HIGH, self.anchors.high
+        if x < MOTIVATION_NORMAL:
+            x_end, y_end = MOTIVATION_LOW, self.anchors.low
+        fraction = math.tanh(self.steepness * (x - MOTIVATION_NORMAL) / 2) / math.tanh(
+            self.steepness * (x_end - MOTIVATION_NORMAL) / 2
+        )
+        return self.anchors.normal + (y_end - self.anchors.normal) * fraction
 
 
 def merge_mapping_block(motivation_parameters: dict[str, Any]) -> dict[str, Any]:
@@ -211,8 +111,7 @@ def merge_mapping_block(motivation_parameters: dict[str, Any]) -> dict[str, Any]
     for key in (
         "mapping_function",
         "motivation_min",
-        "inflection_target",
-        "use_manual_logistic_k",
+        "steepness",
     ):
         if key in motivation_parameters:
             merged[key] = motivation_parameters[key]
@@ -225,8 +124,6 @@ def merge_mapping_block(motivation_parameters: dict[str, Any]) -> dict[str, Any]
     ):
         if isinstance(motivation_parameters.get(key), dict):
             merged[key].update(motivation_parameters[key])
-    if isinstance(motivation_parameters.get("logistic_k"), dict):
-        merged["logistic_k"] = copy.deepcopy(motivation_parameters["logistic_k"])
 
     return merged
 
@@ -254,8 +151,7 @@ class MotivationParameterMapper:
                 f"Unsupported mapping_function '{self.mapping_function}'. Use 'logistic'."
             )
         self.motivation_min = float(block["motivation_min"])
-        self.inflection_target = float(block["inflection_target"])
-        self.use_manual_logistic_k = bool(block["use_manual_logistic_k"])
+        self.steepness = float(block["steepness"])
 
         self.desired_speed_anchors = AnchorValues.from_dict(
             block["desired_speed_anchors"], DEFAULT_MAPPING_BLOCK["desired_speed_anchors"]
@@ -271,82 +167,12 @@ class MotivationParameterMapper:
             DEFAULT_MAPPING_BLOCK["strength_neighbor_repulsion_anchors"],
         )
 
-        self.logistic_parameters = {
-            "desired_speed": fit_logistic_from_anchors(
-                self.desired_speed_anchors, self.inflection_target
-            ),
-            "time_gap": fit_logistic_from_anchors(
-                self.time_gap_anchors, self.inflection_target
-            ),
-            "buffer": fit_logistic_from_anchors(
-                self.buffer_anchors, self.inflection_target
-            ),
-            "strength_neighbor_repulsion": fit_logistic_from_anchors(
-                self.strength_anchors,
-                self.inflection_target,
-            ),
-        }
-        if self.use_manual_logistic_k:
-            manual_k = block.get("logistic_k", {})
-            self.logistic_parameters = self._build_manual_k_params(manual_k)
+        self.mapping_block["steepness"] = self.steepness
 
-        self.mapping_block["inflection_target"] = self.inflection_target
-        self.mapping_block["use_manual_logistic_k"] = self.use_manual_logistic_k
-        self.mapping_block["logistic_k"] = {
-            name: params.k for name, params in self.logistic_parameters.items()
-        }
-
-        self.speed_curve = LogisticCurve(
-            self.desired_speed_anchors,
-            params=self.logistic_parameters["desired_speed"],
-            inflection_target=self.inflection_target,
-        )
-        self.time_gap_curve = LogisticCurve(
-            self.time_gap_anchors,
-            params=self.logistic_parameters["time_gap"],
-            inflection_target=self.inflection_target,
-        )
-        self.buffer_curve = LogisticCurve(
-            self.buffer_anchors,
-            params=self.logistic_parameters["buffer"],
-            inflection_target=self.inflection_target,
-        )
-        self.strength_curve = LogisticCurve(
-            self.strength_anchors,
-            params=self.logistic_parameters["strength_neighbor_repulsion"],
-            inflection_target=self.inflection_target,
-        )
-
-    def _build_manual_k_params(
-        self, manual_k: dict[str, Any]
-    ) -> dict[str, LogisticParams]:
-        keys = (
-            "desired_speed",
-            "time_gap",
-            "buffer",
-            "strength_neighbor_repulsion",
-        )
-        anchors_by_key = {
-            "desired_speed": self.desired_speed_anchors,
-            "time_gap": self.time_gap_anchors,
-            "buffer": self.buffer_anchors,
-            "strength_neighbor_repulsion": self.strength_anchors,
-        }
-        params: dict[str, LogisticParams] = {}
-        for key in keys:
-            if key not in manual_k:
-                raise ValueError(
-                    f"Missing manual logistic k for '{key}'. "
-                    "Disable manual mode or provide all k values."
-                )
-            k = float(manual_k[key])
-            params[key] = logistic_from_endpoints_and_k(
-                low=anchors_by_key[key].low,
-                high=anchors_by_key[key].high,
-                k=k,
-                m0=self.inflection_target,
-            )
-        return params
+        self.speed_curve = LogisticCurve(self.desired_speed_anchors, self.steepness)
+        self.time_gap_curve = LogisticCurve(self.time_gap_anchors, self.steepness)
+        self.buffer_curve = LogisticCurve(self.buffer_anchors, self.steepness)
+        self.strength_curve = LogisticCurve(self.strength_anchors, self.steepness)
 
     def clamp_motivation(self, motivation: float) -> float:
         """Clamp motivation according to configured lower bound and physical upper bound."""
@@ -450,26 +276,7 @@ def plot_parameter_mappings(
         anchors = anchors_by_key[key]
         for y in (anchors.low, anchors.normal, anchors.high):
             ax.axhline(y, color="gray", ls=":", lw=0.8, alpha=0.8)
-        if key in mapper.logistic_parameters:
-            m0 = mapper.logistic_parameters[key].m0
-            if key == "desired_speed":
-                y0 = mapper.desired_speed(m0)
-            elif key == "time_gap":
-                y0 = mapper.time_gap(m0, normal_time_gap)
-            elif key == "buffer":
-                y0 = mapper.buffer(m0)
-            else:
-                y0 = mapper.strength_neighbor_repulsion(m0)
-            ax.axvline(m0, color="tab:red", ls=":", lw=1.0, alpha=0.9)
-            ax.scatter([m0], [y0], color="tab:red", s=28, zorder=5)
-            ax.text(
-                m0,
-                y0,
-                f"  m0={m0:.2f}",
-                fontsize=8,
-                va="bottom",
-                color="tab:red",
-            )
+        if key != "range_neighbor_repulsion":
             y_norm = anchors.normal
             ax.scatter([MOTIVATION_NORMAL], [y_norm], color="tab:green", s=28, zorder=5)
             ax.text(
