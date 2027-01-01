@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import croma_anchor_fit as fit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-POINT = (1.0, 1.2, 0.1)
+POINT = (1.3, 1.2, 0.1)
 FACTORS = [("--width", [5.0, 15.0]), ("--payoff-k", [7.0, 28.0]), ("--payoff-q0", [0.2, 0.6])]
 RUNS = [run for runs in fit.RUNS.values() for run in runs]
 

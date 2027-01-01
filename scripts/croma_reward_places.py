@@ -29,7 +29,7 @@ import croma_anchor_fit as fit
 from experimental_rank_area import load_walkable_area
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-POINT = (1.0, 1.2, 0.1)
+POINT = (1.3, 1.2, 0.1)
 RUNS = ["2C070", "2C120", "2C080"]
 Q0_LEVELS = [0.1, 0.2, 0.4, 0.6, 0.8]
 CORE_AREA = 0.25

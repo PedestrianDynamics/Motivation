@@ -11,7 +11,7 @@ id, as in the single-exit simulations. The model code in src/ is unchanged.
 
 The motivation-to-parameter mapping is the one used in the CroMa replica
 (files/base_testing_2C070.json, value range [4, 7]) with the low anchors
-of the selected fit point (buffer 1.0 m, desired speed 1.2 m/s,
+of the selected fit point (buffer 1.3 m, desired speed 1.2 m/s,
 neighbour strength 0.1). This is a demonstration, not a validation.
 
   python scripts/two_exit_demo.py
@@ -39,7 +39,7 @@ EXIT_X = (-4.0, 4.0)
 DOOR_HALF_WIDTH = 0.4
 CORRIDOR_LENGTH = 2.0
 START_AREA = shapely.box(-7.5, 0.5, 3.5, 6.0)
-FIT_POINT = {"buffer": 1.0, "desired_speed": 1.2, "strength_neighbor_repulsion": 0.1}
+FIT_POINT = {"buffer": 1.3, "desired_speed": 1.2, "strength_neighbor_repulsion": 0.1}
 
 
 def parse_args() -> argparse.Namespace:

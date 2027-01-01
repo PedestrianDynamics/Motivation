@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import croma_anchor_fit as fit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-POINT = (1.0, 1.2, 0.1)
+POINT = (1.3, 1.2, 0.1)
 VALUE_RANGE = (1.0, 3.0)
 Q0_LEVELS = [0.1, 0.2, 0.4, 0.6, 0.8]
 
