@@ -925,3 +925,54 @@ equally well, since w, q_0 and α all shift motivation, and k_P hardly
 matters. The fit may lower the hM discharge (too high by about a third)
 with a larger α, which lowers motivation and could weaken the rank–area
 relation. The excess reordering in hM probably remains.
+
+## Result of the eleventh amendment (2027-01-01)
+
+Code `cff32ab`, JuPedSim `5c6ca69`, `build/jps2_k2/croma_evt_fit`, 1528
+runs, none failed.
+
+| | default | selected | range over the ten points | span / search range |
+|---|---|---|---|---|
+| w [m] | 10 | 12.0 | 11.0–19.2 | 0.34 |
+| ε | 0.1 | 0.20 | 0.05–0.31 | 0.59 |
+| α | 4.67 | 5.3 | 4.8–6.6 | 0.29 |
+| k_P | 14 | 18.7 | 9.4–26.5 | 0.45 |
+| q_0 | 0.4 | 0.47 | 0.39–0.55 | 0.21 |
+
+The ten points score 0.331–0.374 (three seeds). Fixed value selects
+α = 4.5, close to the default. Ten-seed scores, difference paired by seed
+with 95 % t interval:
+
+| | runs | default | fitted | difference |
+|---|---|---|---|---|
+| EVP | fit | 0.408 | 0.348 | −0.061 ± 0.032 |
+| EVP | other four | 1.213 | 1.161 | −0.052 ± 0.034 |
+| equal values | other four | 1.200 | 1.159 | −0.041 ± 0.026 |
+| fixed value | other four | 1.387 | 1.353 | −0.034 ± 0.015 |
+
+- **Rule 1 holds, but the gain is small** (4 % on the other runs). It
+  comes mainly from 2C080, the only hM run among them (−0.133 ± 0.075);
+  in each of the three nM runs the interval includes zero. In the fit
+  runs, hM improves (−0.198, −0.114) and nM does not (+0.043, +0.027).
+- **Rule 2: only q_0 meets the condition**, which is necessary, not
+  sufficient. w, ε, α and k_P are not determined. No selected value is
+  near a bound.
+- **Rule 3 holds.** hM, ten seeds:
+
+| | run | EVP default | EVP fitted | equal values fitted | fixed value fitted | experiment |
+|---|---|---|---|---|---|---|
+| rank–area ρ | 2C070 | 0.57 | 0.52 | 0.53 | −0.08 | 0.51 |
+| | 2C120 | 0.64 | 0.57 | 0.56 | −0.08 | 0.42 |
+| | 2C080 | 0.68 | 0.61 | 0.60 | −0.01 | 0.75 |
+| overtaking ρ | 2C070 | 0.37 | 0.42 | 0.41 | 0.84 | 0.66 |
+| | 2C120 | 0.40 | 0.42 | 0.43 | 0.79 | 0.46 |
+| | 2C080 | 0.34 | 0.38 | 0.39 | 0.81 | 0.74 |
+| discharge | 2C070 | 76 | 70 | 69 | 66 | 63 |
+| | 2C120 | 75 | 70 | 69 | 66 | 63 |
+| | 2C080 | 75 | 71 | 70 | 66 | 63 |
+
+The excess reordering remains, and so do the misses in nM (2C130 and
+2C150 score about 1.8 with either set). The excess hM discharge falls
+from about 12 to about 7 persons per minute. As expected, the fit
+lowers motivation through α and weakens the rank–area relation slightly;
+k_P is not determined.
