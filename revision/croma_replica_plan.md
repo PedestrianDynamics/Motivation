@@ -691,3 +691,64 @@ k = 2, the paper no longer claims it. k is not changed afterwards.
 Desired speed now rises gradually above m = 1, so discharge in hM may
 fall towards the observed value. The selected point may change, because
 the low anchors no longer affect agents above m = 1.
+
+## Result of the ninth amendment (2027-01-01)
+
+Code `6643499` (fits) and `0909052` (further runs), JuPedSim `5c6ca69`,
+`build/jps2_k1`, `build/jps2_k2`, `build/jps2_k4`. 1764 fit runs and the
+runs below, none failed. Means over seeds 101–103.
+
+**Main result.** By the rule fixed in advance, it holds for k = 1, 2
+and 4. Rank–area ρ in hM:
+
+| | 2C070 | 2C120 |
+|---|---|---|
+| experiment | 0.51 | 0.42 |
+| EVP, k = 1 / 2 / 4 | 0.53 / 0.58 / 0.58 | 0.59 / 0.62 / 0.59 |
+| fixed value, k = 1 / 2 / 4 | −0.18 / −0.13 / −0.01 | −0.15 / −0.10 / −0.00 |
+| static | −0.13 | 0.01 |
+
+**Selected point.** Buffer 1.6, 1.3 and 1.0 m for k = 1, 2 and 4, the
+same for fixed value and EVP; speed 1.2 m/s and strength 0.1 throughout,
+both at the edge of the grid.
+
+**Other hM measures, k = 2** (2C070 / 2C120):
+
+| | static | fixed value | EVP | experiment |
+|---|---|---|---|---|
+| overtaking ρ | 0.92 / 0.93 | 0.81 / 0.85 | 0.39 / 0.42 | 0.66 / 0.46 |
+| discharge in 60 s | 51 / 51 | 63 / 62 | 76 / 76 | 63 / 63 |
+| depth [m] | 3.2 / 3.1 | 3.6 / 3.8 | 3.6 / 3.5 | 3.2 / 3.3 |
+| front fraction | 0.46 / 0.48 | 0.39 / 0.38 | 0.43 / 0.43 | 0.49 / 0.44 |
+
+Against the expectation: as expected, the result holds for all k,
+discharge in hM falls (EVP 87–89 to 76, fixed value 86–88 to 62–63) and
+the selected point moves. Not foreseen: the fixed-value model no longer
+gives the observed overtaking. Discharge in nM stays too low in every
+arm (32–40 against 44–46).
+
+**Four further runs, k = 2** (rank–area ρ, static / fixed value / EVP /
+experiment): 2C080 −0.11 / −0.07 / 0.67 / 0.75; 1C070 −0.39 / −0.15 /
+−0.16 / 0.59; 2C130 −0.26 / −0.13 / 0.24 / 0.58; 2C150 −0.01 / 0.09 /
+0.23 / 0.43. EVP gives the relation in the hM run and about half of it
+in two of the three nM runs. No arm gives the depth of 2C130 and 2C150
+(9.7–13.5 m against 3.3 and 4.3 m).
+
+**Stand-then-advance share above 3 m** (EVP / experiment): 2C070
+0.33 / 0.00, 2C120 0.34 / 0.45, 2C080 0.38 / 0.03, 2C130 0.20 / 0.38,
+2C150 0.15 / 0.47, 1C060 0.12 / 0.01, 2C020 0.11 / 0.00, 1C070
+0.07 / 0.01. The model shows it in every hM run, the experiment in one.
+
+**Payoff instead of value (fifth amendment).** Unchanged: no q_0 comes
+near the value hypothesis (best score 1.31 against 0.26–0.38).
+
+**Rewarded places (seventh amendment).** The prediction holds in all
+three runs: the core fraction rises at every step, by 0.36–0.40 between
+q_0 = 0.1 and 0.8 (0.22–0.26 to 0.61–0.62). Control identical.
+
+**Sensitivity.** hM rank–area ρ of EVP stays between 0.37 and 0.60 when
+w, k_P and q_0 are varied one at a time.
+
+**Two-exit demonstration.** All 100 agents leave, 65 and 35 per exit.
+
+Open: the closed-door scenario.
