@@ -1,10 +1,10 @@
 """Which mapping anchors set the discharge after the door opens (V, PVE)?
 
 Diagnostic, not a fit. Starting from the point selected in the low-anchor
-fit (low anchors: buffer 1.0 m, desired speed 1.2 m/s, strength 0.1), one
+fit (low anchors: buffer 1.3 m, desired speed 1.2 m/s, strength 0.1), one
 anchor is changed at a time:
   nM runs: low time-gap anchor (reference 2.0 s),
-  hM runs: high time-gap anchor (reference 0.01 s) and high desired-speed
+  hM runs: high time-gap anchor (reference 0.1 s) and high desired-speed
            anchor (reference 3.6 m/s).
 The reference runs are taken from build/croma_anchor_fit.
 
@@ -25,10 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import croma_anchor_fit as fit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-POINT = (1.0, 1.2, 0.1)
+POINT = (1.3, 1.2, 0.1)
 FACTORS = {
     "nM": [("--time-gap-low", [1.5, 1.2, 1.0])],
-    "hM": [("--time-gap-high", [0.1, 0.3, 0.5]), ("--v0-high", [2.4, 1.8])],
+    "hM": [("--time-gap-high", [0.3, 0.5]), ("--v0-high", [2.4, 1.8])],
 }
 
 
