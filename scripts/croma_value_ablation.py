@@ -33,7 +33,7 @@ CONDITION = {**{r: c for c, runs in fit.RUNS.items() for r in runs}, **other.RUN
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--uniform-point", type=float, nargs=3, required=True,
+    parser.add_argument("--uniform-point", type=float, nargs=3, default=(2.0, 1.2, 0.1),
                         metavar=("BUFFER", "SPEED", "STRENGTH"), help="Point selected by the fit of PVE_UNIFORM.")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "build" / "croma_value_ablation")

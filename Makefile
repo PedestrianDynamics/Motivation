@@ -52,16 +52,17 @@ testing: | $(FIG)
 	$(PY) scripts/plot_sim_testing_trajectories.py --runs-dir $(OUT)/testing_runs --output $(FIG)/sim_testing_trajectories_4panel.png
 	$(PY) scripts/crowd_shape.py --traj-dir $(CROMA) --runs-dir $(OUT)/testing_runs --output $(OUT)/crowd_shape.csv
 
-# CROMA replica: fit of the three models, held-out table and waiting-phase
+# CROMA replica: fit of the four models, ten-seed runs, held-out table and waiting-phase
 # time series. Needs jupedsim 2.0 (see requirements.txt); not yet part of
 # paper-figures. REPLICA_PY may point to an environment with it.
 REPLICA_PY ?= $(PY)
 replica: | $(FIG)
 	$(REPLICA_PY) scripts/croma_waiting.py --traj-dir $(CROMA) --output $(OUT)/croma_waiting.csv
-	for mode in BASE_MODEL V PVE; do \
+	for mode in BASE_MODEL V PVE PVE_UNIFORM; do \
 		$(REPLICA_PY) scripts/croma_anchor_fit.py --mode $$mode --experiment $(OUT)/croma_waiting.csv --output-dir $(OUT)/croma_anchor_fit || exit 1; \
 	done
-	$(PY) scripts/croma_results_table.py --fit-dir $(OUT)/croma_anchor_fit --experiment $(OUT)/croma_waiting.csv --output $(FIG)/croma_heldout_table.tex
+	$(REPLICA_PY) scripts/croma_value_ablation.py --output-dir $(OUT)/croma_value_ablation
+	$(PY) scripts/croma_results_table.py --fit-dir $(OUT)/croma_value_ablation --experiment $(OUT)/croma_waiting.csv --output $(FIG)/croma_heldout_table.tex
 	$(PY) scripts/croma_timeseries.py --traj-dir $(CROMA) --replica-dir $(OUT)/croma_anchor_fit --output-dir $(OUT)/croma_timeseries
 	$(PY) scripts/plot_croma_timeseries.py --input-dir $(OUT)/croma_timeseries --output-dir $(FIG)
 
