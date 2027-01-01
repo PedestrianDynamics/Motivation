@@ -836,3 +836,38 @@ less than 0.1 in ρ for EVP in hM. The equal-value arm probably reproduces
 the relation as well, because of the closed-door result. It should reorder
 the crowd less than EVP, since agents at the same place then have the same
 motivation.
+
+## Result of the tenth amendment (2027-01-01)
+
+Code `f0f88b3`, JuPedSim `5c6ca69`, `build/jps2_k2/croma_anchor_fit`
+(fit, 294 runs) and `build/jps2_k2/croma_value_ablation` (400 runs), none
+failed. Check before reading: the 90 runs with seeds 101–103 equal the
+existing results exactly. The equal-value arm selects a buffer of 2.0 m
+(score 0.489; 1.3 m scores 0.491), speed 1.2 m/s, strength 0.1.
+
+Ten-seed means with 95 % t interval, hM:
+
+| | run | static | fixed value | EVP | equal values, 1.3 m | equal values, 2.0 m | experiment |
+|---|---|---|---|---|---|---|---|
+| rank–area ρ | 2C070 | −0.13 ± 0.02 | −0.11 ± 0.05 | 0.57 ± 0.02 | 0.55 ± 0.02 | 0.58 ± 0.05 | 0.51 |
+| | 2C120 | −0.03 ± 0.03 | −0.10 ± 0.04 | 0.64 ± 0.03 | 0.61 ± 0.03 | 0.60 ± 0.06 | 0.42 |
+| | 2C080 | −0.08 ± 0.04 | −0.09 ± 0.04 | 0.68 ± 0.02 | 0.67 ± 0.02 | 0.69 ± 0.03 | 0.75 |
+| overtaking ρ | 2C070 | 0.91 ± 0.02 | 0.80 ± 0.04 | 0.37 ± 0.04 | 0.37 ± 0.03 | 0.33 ± 0.02 | 0.66 |
+| | 2C120 | 0.92 ± 0.02 | 0.81 ± 0.03 | 0.40 ± 0.03 | 0.37 ± 0.03 | 0.34 ± 0.04 | 0.46 |
+| | 2C080 | 0.91 ± 0.02 | 0.80 ± 0.04 | 0.34 ± 0.04 | 0.36 ± 0.04 | 0.30 ± 0.03 | 0.74 |
+
+- **Rule 1 holds.** EVP is closest to the observed rank–area ρ in all
+  three hM runs.
+- **Rule 2: individual values are not needed for the relation.** The
+  equal-value arm meets the condition in all three runs at both points.
+- **Rule 3: no improvement by individual values** on rank–area or
+  overtaking, and none the other way round.
+
+Against the expectation: the relation was expected; that equal values
+reorder the crowd as much as EVP was not. The reordering of EVP comes
+from the response to distance and rank, not from differences in value.
+
+nM, without a rule: at 1.3 m the equal-value arm is close to EVP. At its
+own point (2.0 m) its rank–area ρ is negative in all five runs (−0.47 to
+−0.23). Crowd-level measures cannot show whether values decide who
+advances.
