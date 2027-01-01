@@ -765,3 +765,74 @@ runs, none failed), persons in 60 s, reference in brackets:
 - hM, high time gap 0.3 / 0.5 s: EVP 73–74 / 70–72 (76), fixed value
   61–62 / 59–61 (62–63).
 - nM, low time gap 1.5–1.0 s: EVP 34–41 (33–40), fixed value 33–35 (33).
+
+## Tenth amendment (2027-01-01, before any replica with equal values was run)
+
+Written after all results above had been seen.
+
+**Why.** Two gaps in the evidence for EVP:
+- The replica compares EVP with fixed values and with a static model. It
+  does not contain EVP with equal values, so it cannot say whether
+  individual values are needed once motivation responds to distance and
+  rank.
+- All results rest on three seeds per run.
+
+**Equal-value arm (PVE_UNIFORM).** EVP in which every agent has the middle
+of the value range of its condition: V = 2 in nM (range 1–3) and V = 5.5
+in hM (range 4–7). Everything else is that of EVP: k = 2, high anchors,
+expectancy and payoff parameters, JuPedSim `5c6ca69`.
+- It gets the same fit as the other arms: 48 grid points on 1C060 and
+  2C020, seeds 101–103, same score, hM predicted from the nM point.
+- It is also run at the point of EVP (1.3 m, 1.2 m/s, 0.1), which changes
+  nothing but the values.
+
+**Seeds.** All arms run on all eight runs with seeds 101–110 at their
+selected points. The fits are not repeated. Seeds vary the value draw and
+the small shifts of entrants whose place is taken; they do not vary the
+experiment. Means are reported with a 95 % t interval over the seeds.
+This interval describes the simulation only: with one experiment per run
+it is no test against the data.
+
+**Rule.** The hM runs are 2C070, 2C120 and 2C080.
+1. Ten seeds: the result of the ninth amendment holds if, in all three hM
+   runs, the mean rank–area ρ of EVP is closer to the observed value than
+   those of the fixed-value and the static model.
+2. Equal values: the equal-value arm reproduces the relation if it meets
+   the same condition as EVP in rule 1, in place of EVP.
+   - If it does, the paper states that the response to distance and rank
+     is sufficient for the relation in the replica, and that individual
+     values are not needed for it.
+   - If it does not, the paper states that the relation needs both.
+   - If the two points of the equal-value arm disagree, the paper states
+     that the answer depends on the fit.
+   This bar is low: the other two models give about -0.1, so a ρ of about
+   0.2 already passes. The paper therefore reports the values next to the
+   observed ones, and rule 3 compares the two EVP arms directly.
+3. Individual values improve EVP on a measure (rank–area, overtaking) if
+   EVP is closer to the observed value than the equal-value arm by at
+   least 0.05 in ρ in all three hM runs, at both points. The same margin
+   applies the other way round. Otherwise the paper claims no difference.
+   Without a value draw, the seeds of the equal-value arm hardly differ,
+   so its interval alone would make tiny differences look clear.
+The ten-seed means of the five measures (depth, front fraction,
+overtaking, rank–area, discharge) replace the three-seed means in the
+paper whatever they show. The selected points, k = 1 and 4, the
+stand-then-advance share, the sensitivity runs and the fifth and seventh
+amendments stay at three seeds.
+
+**Check before reading.** Seeds 101–103 of static, fixed value and EVP
+must equal the existing k = 2 results exactly. If not, the runs stop.
+The nM runs are reported in the same way, without a rule. No
+parameter and no seed is changed or added afterwards.
+
+**Already seen.** In the closed-door scenario, which has no experimental
+entries, expectancy or payoff alone, without individual values, give a
+rank–area ρ of 0.56 and 0.63 (N = 80; EVP 0.75, fixed value 0.53, static
+0.07). Three seeds of EVP, fixed value and static are known for all eight
+runs.
+
+**Expectation, stated in advance.** Rule 1 holds: the seeds differ by
+less than 0.1 in ρ for EVP in hM. The equal-value arm probably reproduces
+the relation as well, because of the closed-door result. It should reorder
+the crowd less than EVP, since agents at the same place then have the same
+motivation.

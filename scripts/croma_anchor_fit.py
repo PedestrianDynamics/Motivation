@@ -3,7 +3,8 @@
 Design fixed in revision/croma_replica_plan.md (fourth amendment).
 V and PVE: the low mapping anchors are fitted on the nM blank runs, then
 the selected point is run on hM as a prediction. BASE_MODEL: agent
-buffer, normal_v_0 and a_ped are fitted per condition. Score per
+buffer, normal_v_0 and a_ped are fitted per condition. PVE_UNIFORM is PVE
+with the same value for every agent (tenth amendment). Score per
 condition: mean over runs and seeds of |ln(depth ratio)| + |front
 difference| + |ln(discharge ratio)| against croma_waiting.csv.
 
@@ -40,7 +41,7 @@ MEASURES = ["depth_med", "frac_front3m", "rho_entry_rank", "rho_rank_area", "dis
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mode", required=True, choices=["BASE_MODEL", "V", "PVE"])
+    parser.add_argument("--mode", required=True, choices=["BASE_MODEL", "V", "PVE", "PVE_UNIFORM"])
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--experiment", type=Path, default=PROJECT_ROOT / "build" / "croma_waiting.csv")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "build" / "croma_anchor_fit")
@@ -61,12 +62,19 @@ def point_args(mode: str, buffer: float, speed: float, strength: float) -> list[
             "--strength-low", str(strength)]
 
 
+def mode_args(mode: str) -> list[str]:
+    """CLI mode of croma_replica.py for one arm."""
+    if mode == "PVE_UNIFORM":
+        return ["--mode", "PVE", "--uniform-value"]
+    return ["--mode", mode]
+
+
 def replica(job: tuple, extra: tuple[str, ...] = ()) -> dict:
     mode, run, point, seed, out_dir = job
     buffer, speed, strength = point
     out = out_dir / mode / f"{run}_b{buffer}_v{speed}_a{strength}_s{seed}.sqlite"
     cmd = [sys.executable, str(PROJECT_ROOT / "scripts" / "croma_replica.py"), "--run", run,
-           "--mode", mode, "--time-gap", "1.0", *point_args(mode, buffer, speed, strength),
+           *mode_args(mode), "--time-gap", "1.0", *point_args(mode, buffer, speed, strength),
            "--seed", str(seed), "--after-open", str(DISCHARGE_WINDOW_S), "--output", str(out), *extra]
     row = {"mode": mode, "run": run, "buffer": buffer, "speed": speed, "strength": strength, "seed": seed}
     proc = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=PROJECT_ROOT)

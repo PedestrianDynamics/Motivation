@@ -64,6 +64,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--payoff-q0", type=float, help="Override the payoff inflection q_0.")
     parser.add_argument("--min-value", type=float, help="Override the lower end of the value range.")
     parser.add_argument("--max-value", type=float, help="Override the upper end of the value range.")
+    parser.add_argument("--uniform-value", action="store_true",
+                        help="Give every agent the middle of the value range (V, PVE).")
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--after-open", type=float, default=120.0)
     parser.add_argument("--output", type=Path, required=True, help="Trajectory sqlite to write.")
@@ -118,7 +120,15 @@ def load_config(args: argparse.Namespace, n_agents: int) -> dict:
         data["motivation_parameters"]["min_value"] = args.min_value
     if args.max_value is not None:
         data["motivation_parameters"]["max_value"] = args.max_value
+    if args.uniform_value:
+        set_uniform_value(data["motivation_parameters"])
     return data
+
+
+def set_uniform_value(parameters: dict) -> None:
+    """Collapse the value range to its middle, so that all agents share one value."""
+    middle = 0.5 * (parameters["min_value"] + parameters["max_value"])
+    parameters["min_value"] = parameters["max_value"] = middle
 
 
 def free_spot(x: float, y: float, live: list[tuple[float, float]], region, min_dist: float) -> bool:
