@@ -10,6 +10,9 @@ Measures (revision/croma_replica_plan.md, amendment):
   discharge_60s    people crossing the door (y >= 20 m) in the first 60 s
                    after opening.
 Experiment and simulation use this code with the same walkable area.
+Measures at opening cover the people in front of the door (y < 20 m). The
+door opens when the first participant passes it, so that participant is not
+part of the waiting crowd.
 
   python scripts/croma_waiting.py --output build/croma_waiting.csv
 computes the experimental values for all CROMA runs.
@@ -58,7 +61,8 @@ def waiting_measures(df: pd.DataFrame, fps: float, open_frame: int,
     waiting = df[df["frame"] <= open_frame]
     waiting = waiting[shapely.contains_xy(walkable.polygon, waiting["x"].to_numpy(), waiting["y"].to_numpy())]
     entry = waiting.groupby("id")["frame"].min()
-    at_open = waiting[waiting["frame"] == open_frame].set_index("id")
+    in_front = (waiting["frame"] == open_frame) & (waiting["y"] < DOOR[1])
+    at_open = waiting[in_front].set_index("id")
     distance = np.hypot(at_open["x"] - DOOR[0], at_open["y"] - DOOR[1])
     rank = distance.rank(method="first")
     cells = compute_individual_voronoi_polygons(

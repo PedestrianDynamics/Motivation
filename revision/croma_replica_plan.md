@@ -987,3 +987,41 @@ Limits of this reading:
   0.037), and 1C060, 2C020 and 2C150 get worse with equal values.
 - The default ε, k_P and q_0 lie inside the ranges of the ten points; the
   default w (10 m) and α (4.67) lie just below theirs.
+
+## Twelfth amendment (2027-01-02): people past the door at opening
+
+Written after all earlier results had been seen. Opening is defined as
+the frame in which the first participant passes the door. The measures
+at opening included this participant, who is already past it, so depth
+was measured from a person who no longer waits. They now cover only
+people in front of the door (y < 20 m). None of the 1522 simulations
+checked has a person past the door at opening, so only the experimental
+values change; no simulation is invalid.
+
+| run | depth old | depth new | front old | front new | rank–area old | rank–area new | overtaking old | overtaking new |
+|---|---|---|---|---|---|---|---|---|
+| 1C060 | 9.76 | 9.34 | 0.16 | 0.15 | 0.29 | 0.30 | 0.81 | 0.80 |
+| 1C070 | 7.50 | 7.18 | 0.25 | 0.27 | 0.59 | 0.60 | 0.82 | 0.82 |
+| 2C020 | 13.93 | 13.14 | 0.08 | 0.10 | −0.37 | −0.34 | 0.99 | 0.99 |
+| 2C070 | 3.15 | 2.74 | 0.49 | 0.56 | 0.51 | 0.53 | 0.66 | 0.64 |
+| 2C080 | 2.71 | 2.32 | 0.58 | 0.65 | 0.75 | 0.78 | 0.74 | 0.73 |
+| 2C120 | 3.30 | 2.85 | 0.44 | 0.51 | 0.42 | 0.44 | 0.46 | 0.44 |
+| 2C130 | 3.32 | 3.09 | 0.46 | 0.50 | 0.58 | 0.60 | 0.63 | 0.62 |
+| 2C150 | 4.34 | 4.21 | 0.44 | 0.45 | 0.43 | 0.46 | 0.54 | 0.53 |
+
+**Rescoring the saved fits.** Static, fixed value and EVP select the same
+points, the last two also at k = 1 and 4. EVP with equal values now
+selects 1.3 m (0.473) instead of 2.0 m (0.498), i.e. the point of EVP,
+which was already run with ten seeds. The hM score gets worse: static
+0.29 to 0.38, fixed value 0.23 to 0.44, EVP 0.34 to 0.54.
+
+**Repeat of the eleventh amendment.** Its search was guided by the old
+score. It is repeated in full with the corrected values
+(`build/croma_waiting_in_front.csv`), same ranges, budget, seeds and
+rules, in `build/jps2_k2/croma_evt_fit_in_front`. Its result replaces the
+earlier one whatever it shows; the earlier result stays in this plan.
+
+**Already seen.** With the corrected score, the earlier ten points rank
+differently (0.383 for w = 15.7 m against 0.386 for the point selected
+before), and the earlier selected point gains 0.052 ± 0.034 on the four
+other runs.
