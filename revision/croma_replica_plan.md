@@ -1025,3 +1025,52 @@ earlier one whatever it shows; the earlier result stays in this plan.
 differently (0.383 for w = 15.7 m against 0.386 for the point selected
 before), and the earlier selected point gains 0.052 ± 0.034 on the four
 other runs.
+
+### Result of the twelfth amendment (2027-01-02)
+
+The repeat (1528 runs, 0 failed) selected w = 14.3 m, ε = 0.20,
+α = 5.92, k_P = 23.4, q_0 = 0.53. It replaces the result of the eleventh
+amendment.
+
+| parameter | set by hand | selected | ten best sets | span |
+|---|---|---|---|---|
+| w [m] | 10 | 14.3 | 10.4–18.8 | 0.37 |
+| ε | 0.1 | 0.20 | 0.03–0.35 | 0.82 |
+| α | 4.67 | 5.9 | 5.1–7.2 | 0.32 |
+| k_P | 14 | 23.4 | 10.4–23.4 | 0.35 |
+| q_0 | 0.4 | 0.53 | 0.47–0.68 | 0.27 |
+
+- **Rule 1 does not hold.** The mean score on the four other runs goes
+  from 1.320 to 1.292; the paired difference (−0.028 ± 0.030) includes
+  zero. Only 2C080 (hM) improves (−0.164 ± 0.048); in each of the three
+  nM runs the interval includes zero. With the uncorrected values the
+  rule had held (−0.052 ± 0.034).
+- On the fit runs the score falls from 0.499 to 0.408 (−0.092 ± 0.034).
+  hM improves (2C070 −0.244 ± 0.066, 2C120 −0.220 ± 0.073), 2C020 gets
+  worse (+0.074 ± 0.042), 1C060 does not change reliably
+  (+0.024 ± 0.038).
+- **Rule 2: no parameter is determined.** q_0 comes closest (0.27 against
+  the limit 0.25); it had met the condition before the correction (0.21).
+  No selected value is within 5 % of a bound.
+- **Rule 3 holds.** hM, ten seeds:
+
+| | run | EVP default | EVP fitted | equal values fitted | fixed value fitted | experiment |
+|---|---|---|---|---|---|---|
+| rank–area ρ | 2C070 | 0.57 | 0.49 | 0.46 | −0.08 | 0.53 |
+| | 2C120 | 0.64 | 0.56 | 0.52 | −0.08 | 0.44 |
+| | 2C080 | 0.68 | 0.58 | 0.58 | −0.01 | 0.78 |
+| overtaking ρ | 2C070 | 0.37 | 0.38 | 0.37 | 0.84 | 0.64 |
+| | 2C120 | 0.40 | 0.39 | 0.41 | 0.79 | 0.44 |
+| | 2C080 | 0.34 | 0.36 | 0.38 | 0.81 | 0.73 |
+| discharge | 2C070 | 76 | 68 | 67 | 66 | 63 |
+| | 2C120 | 75 | 68 | 67 | 66 | 63 |
+| | 2C080 | 75 | 68 | 67 | 66 | 63 |
+
+Limits of this reading:
+- The best single-seed score (0.398) appeared in the fourth of eight
+  generations and was not improved afterwards. The selected point is
+  still only the best one found within the fixed budget.
+- Among the ten points, w reaches 18.8 m and ε reaches 0.35, both within
+  5 % of the upper bound.
+- The default ε and k_P lie inside the ranges of the ten points; the
+  default w, α and q_0 lie just below theirs.
